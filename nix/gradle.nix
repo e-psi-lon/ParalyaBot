@@ -19,7 +19,7 @@ let
   gradle-wrapper =
     (gradle-packages.mkGradle {
       version = gradleVersion;
-      hash = "sha256-KrKVjyoeURIMMmytbzhRU7sR7pOzwhbF/M6/37t+xss=";
+      hash = "sha256-lx/NcVDKS6BIUsCyyg0tCrlGjhSwNHPqsZUogJkUx2s=";
       defaultJava = project-jdk;
     }).wrapped;
 in
