@@ -13,6 +13,7 @@ import (
 	"paralyabot-cache/redis"
 	"paralyabot-cache/resp"
 	"runtime/debug"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -33,23 +34,28 @@ func nextAcceptBackoff(current time.Duration) time.Duration {
 	return next
 }
 
+var closeOnce sync.Once
+
 func Serve(ctx context.Context, c *cache.Cache, address string) error {
 	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", address)
 	if err != nil {
 		log.Printf("failed to listen on %s: %v", address, err)
 		return err
 	}
-	defer func(listener net.Listener) {
-		closeErr := listener.Close()
-		if closeErr != nil {
-			log.Printf("error closing listener: %v", closeErr)
-		}
-	}(listener)
+	closeListener := func() {
+		closeOnce.Do(func() {
+			if err := listener.Close(); err != nil &&
+				!errors.Is(err, net.ErrClosed) {
+				log.Printf("error closing listener: %v", err)
+			}
+		})
+	}
+
+	defer closeListener()
+
 	go func() {
 		<-ctx.Done()
-		if closeErr := listener.Close(); closeErr != nil && !errors.Is(closeErr, net.ErrClosed) {
-			log.Printf("error closing listener: %v", closeErr)
-		}
+		closeListener()
 	}()
 	log.Printf("cache server listening on %s", listener.Addr())
 	clients := executor.NewClients()
