@@ -373,6 +373,13 @@
    "module": "sha256-2L7m6KUdfBab1gYKu8ay1Oe8QZomXNcF1HgkuD8b0LY=",
    "pom": "sha256-gwOThZdv3ElCQfRXJVihNueyERbXJ5sm2vM1R4v6y1c="
   },
+  "org/jetbrains/kotlinx#kotlinx-serialization-core-jvm/1.7.3": {
+   "module": "sha256-c7tMAnk/h8Ke9kvqS6AlgHb01Mlj/NpjPRJI7yS0tO8=",
+   "pom": "sha256-c09fdJII3QvvPZjKpZTPkiKv3w/uW2hDNHqP5k4kBCc="
+  },
+  "org/jetbrains/kotlinx#kotlinx-serialization-core-jvm/1.9.0": {
+   "jar": "sha256-Hwr6FyEQ5FpyMe8bRK6P2Eweuv+W8/w61o74xIEgtZw="
+  },
   "org/jetbrains/kotlinx#kotlinx-serialization-core/1.11.0": {
    "module": "sha256-TgEUBvLCKFpam6jDtkcawWj26Cr4KxqTtxoHMdJwNk4=",
    "pom": "sha256-MTN3P7z5gip/Ol6FqxmUHme9KJv1/DGC2dtNHKuG6yI="
@@ -412,6 +419,9 @@
    "jar": "sha256-OkizlZtt31TZZ0vUtOMwJpSiTSQUGzjKmLasT8ZXZ18=",
    "module": "sha256-9+u70Tc4KbXn5u+9Oip5agMtCfndbtOq3k4hZv4Y18w=",
    "pom": "sha256-4vdLm3Bn73+R5cWvt2V+qalRaS99vQsQyN4UF17Dtmo="
+  },
+  "org/jetbrains/kotlinx#kotlinx-serialization-protobuf-jvm/1.9.0": {
+   "jar": "sha256-VVA1IFrRohJUtJ/Wtd2+atGrtce6uiRCWL11j4Boe8o="
   },
   "org/jetbrains/kotlinx#kotlinx-serialization-protobuf/1.11.0": {
    "module": "sha256-k7YMdaNcZiFHPDJLIYc2q3PnhGbjdR9ZGWav3ZWCibA=",

@@ -1,5 +1,5 @@
 plugins {
-	id("kotlin-common")
+	id("kotlin-module")
 	alias(libs.plugins.kordex.gradle)
 	alias(libs.plugins.kordex.i18n)
 }

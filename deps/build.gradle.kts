@@ -1,6 +1,6 @@
 
 plugins {
-    id("kotlin-common")
+    id("kotlin-subproject")
     alias(libs.plugins.kordex.gradle)
     alias(libs.plugins.kordex.i18n)
     `java-test-fixtures`
@@ -13,10 +13,6 @@ version = property("paralyabot.version")!!
 kordEx {
     kordExVersion.set(libs.versions.kordex.library)
     kordVersion.set(libs.versions.kord.core)
-}
-
-repositories {
-    mavenCentral()
 }
 
 dependencies {

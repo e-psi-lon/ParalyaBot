@@ -20,7 +20,9 @@ kotlin {
 dependencies {
 	implementation(plugin(libs.plugins.kotlin.jvm))
 	implementation(plugin(libs.plugins.kover))
-	// implementation(plugin(libs.plugins.detekt))
+	implementation(plugin(libs.plugins.kotlinx.serialization))
+	implementation(plugin(libs.plugins.detekt))
+	implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
 }
 
 

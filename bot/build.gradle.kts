@@ -1,11 +1,9 @@
 import dev.kordex.gradle.plugins.kordex.DataCollection
 
 plugins {
-    id("kotlin-common")
+    id("kotlin-module")
     alias(libs.plugins.kordex.gradle)
     alias(libs.plugins.kordex.i18n)
-    alias(libs.plugins.kotlinx.serialization)
-    alias(libs.plugins.detekt)
 }
 
 
@@ -34,6 +32,9 @@ i18n {
 dependencies {
     implementation(libs.logback)
     implementation(libs.kotlinx.html)
+    compileOnly(projects.deps)
+    testImplementation(testFixtures(projects.deps))
+    compileOnly(projects.common)
 }
 
 tasks {

@@ -160,7 +160,7 @@ The lower-level Gradle wrapper is available when a specific build task is needed
 ./gradlew test
 ./gradlew check
 ./gradlew build
-./gradlew lg:exportToPluginsDir
+./gradlew lg:distZip
 ```
 
 Set `KORD_CACHE_URL` when Redis-compatible storage is not available at `redis://localhost:6379`.

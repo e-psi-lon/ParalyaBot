@@ -1,6 +1,5 @@
 rootProject.name = "ParalyaBot"
 
-
 pluginManagement {
 	repositories {
 		gradlePluginPortal()
@@ -10,6 +9,15 @@ pluginManagement {
 		maven("https://releases-repo.kordex.dev")
 	}
 	includeBuild("build-logic")
+}
+
+dependencyResolutionManagement {
+	@Suppress("UnstableApiUsage")
+	repositories {
+		mavenCentral()
+		maven("https://snapshots-repo.kordex.dev")
+		maven("https://releases-repo.kordex.dev")
+	}
 }
 
 // Enable type-safe project accessor
