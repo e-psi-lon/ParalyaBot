@@ -12,8 +12,7 @@ val libs = the<LibrariesForLibs>()
 kotlin {
 	jvmToolchain(libs.versions.jvm.get().toInt())
 	compilerOptions {
-		// Kotlin 2.4 will allow to remove these two compiler flags
-		freeCompilerArgs.addAll("-Xcontext-parameters", "-Xallow-reified-type-in-catch")
+		freeCompilerArgs.addAll("-Xexplicit-context-arguments", "-Xcollection-literals", "-Xintrinsic-const-evaluation")
 	}
 }
 dependencies {
