@@ -18,7 +18,7 @@ kordEx {
 }
 
 i18n {
-	bundle("paralyabot-lg.strings", "fr.paralya.bot.lg") {
+	bundle("paralya-lg.strings", "fr.paralya.bot.lg") {
 		className = "I18n"
 		publicVisibility = false
 	}
