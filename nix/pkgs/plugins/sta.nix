@@ -13,9 +13,8 @@ mkGradleBuild {
     ../../../deps
     ../../../common
     ../../../sta
-    ./sta.nix
   ];
-  task = ":sta:distZip";
+  task = ":sta:shadowJar";
   buildDependencies = [
     build-logic
     deps-compile
@@ -23,6 +22,6 @@ mkGradleBuild {
   ];
   installPhase = ''
     mkdir -p $out
-    cp sta/build/distributions/sta-''$version.zip $out/
+    cp sta/build/libs/sta-''$version.jar $out/
   '';
 }

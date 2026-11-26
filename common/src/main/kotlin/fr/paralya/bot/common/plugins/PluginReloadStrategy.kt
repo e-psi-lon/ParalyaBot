@@ -38,21 +38,21 @@ internal class PluginReloadStrategy(
     private val pluginManager: PluginManager,
     private val pluginId: String,
     private val oldPluginPath: Path,
-    val newPluginZipPath: Path,
+    val newPluginJarPath: Path,
     private val logger: KLogger,
     private val workDirectory: Path
 ) {
 
     fun reload(): PluginReloadResult {
         val safeCopy = saveCopy()
-        val safeNewPlugin = workDirectory.resolve(newPluginZipPath.fileName)
+        val safeNewPlugin = workDirectory.resolve(newPluginJarPath.fileName)
         try {
-            newPluginZipPath.copyTo(safeNewPlugin, overwrite = true)
+            newPluginJarPath.copyTo(safeNewPlugin, overwrite = true)
             val teardownResult = teardown()
             if (teardownResult is TeardownResult.OldPluginFailedToDelete) {
                 return OldPluginFailedToDelete(teardownResult.exception)
             }
-            if (!newPluginZipPath.exists()) safeNewPlugin.copyTo(newPluginZipPath, overwrite = true)
+            if (!newPluginJarPath.exists()) safeNewPlugin.copyTo(newPluginJarPath, overwrite = true)
             val result = loadNewPlugin()
             // This has to be safe
             // We only catch Exception, if the cast fails, what the hell is happening to the JVM????
@@ -61,7 +61,6 @@ internal class PluginReloadStrategy(
             if (exception != null) {
                 return fallback(safeCopy, exception)
             }
-            successCleanup()
             return SuccessfulPluginReload
         } finally {
             safeCopy.deleteRecursively()
@@ -103,7 +102,7 @@ internal class PluginReloadStrategy(
         return Result.failure(e)
     }
     private fun loadNewPlugin(): Result<String> = try {
-        val loadedPluginId = pluginManager.loadPlugin(newPluginZipPath)
+        val loadedPluginId = pluginManager.loadPlugin(newPluginJarPath)
         if (pluginId != loadedPluginId) {
             logger.warn {
                 "Plugin ${loadedPluginId ?: "<null plugin>"} was successfully loaded, " +
@@ -111,20 +110,20 @@ internal class PluginReloadStrategy(
             }
         }
         if (loadedPluginId != null) {
-            logger.info { "Plugin $loadedPluginId successfully loaded from path $newPluginZipPath." }
+            logger.info { "Plugin $loadedPluginId successfully loaded from path $newPluginJarPath." }
             Result.success(loadedPluginId)
         } else {
             logAndFail(
                 Exception("Unknown error during plugin loading, no exception was thrown but the result is null"),
-                "Failed to load the new plugin from path $newPluginZipPath for an unknown reason."
+                "Failed to load the new plugin from path $newPluginJarPath for an unknown reason."
             )
         }
     } catch (e: PluginRuntimeException) {
-        logAndFail(e, "An error happened when loading: from path $newPluginZipPath: ${e.message.orNoMessage()}")
+        logAndFail(e, "An error happened when loading: from path $newPluginJarPath: ${e.message.orNoMessage()}")
     } catch (e: PluginValidationException) {
-        logAndFail(e, "Failed to load invalid plugin at path $newPluginZipPath: ${e.message.orNoMessage()}")
+        logAndFail(e, "Failed to load invalid plugin at path $newPluginJarPath: ${e.message.orNoMessage()}")
     } catch (e: IllegalArgumentException) {
-        logAndFail(e, "Failed to load the new plugin at path $newPluginZipPath: ${e.message.orNoMessage()}")
+        logAndFail(e, "Failed to load the new plugin at path $newPluginJarPath: ${e.message.orNoMessage()}")
     }
 
     private fun tryStartPlugin(pluginToStartId: String): Exception? = runCatchingException {
@@ -164,12 +163,6 @@ internal class PluginReloadStrategy(
             return OldPluginFallbackFailedToLoad(originalException, fallbackException = e)
         }
     }
-
-    private fun successCleanup() {
-        oldPluginPath
-            .resolveSibling("${oldPluginPath.fileName}.zip")
-            .deleteIfExists()
-    }
 }
 
 /**
@@ -179,6 +172,6 @@ internal class PluginReloadStrategy(
 internal fun PluginManager.createReloadStrategy(
     pluginId: String,
     oldPluginPath: Path,
-    newPluginZipPath: Path,
+    newPluginJarPath: Path,
     logger: KLogger
-) = PluginReloadStrategy(this, pluginId, oldPluginPath, newPluginZipPath, logger, tempDirectory)
+) = PluginReloadStrategy(this, pluginId, oldPluginPath, newPluginJarPath, logger, tempDirectory)

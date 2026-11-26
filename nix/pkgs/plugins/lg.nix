@@ -13,9 +13,8 @@ mkGradleBuild {
     ../../../deps
     ../../../common
     ../../../lg
-    ./lg.nix
   ];
-  task = ":lg:distZip";
+  task = ":lg:shadowJar";
   buildDependencies = [
     build-logic
     deps-compile
@@ -23,6 +22,6 @@ mkGradleBuild {
   ];
   installPhase = ''
     mkdir -p $out
-    cp lg/build/distributions/lg-''$version.zip $out/
+    cp lg/build/libs/lg-''$version.jar $out/
   '';
 }

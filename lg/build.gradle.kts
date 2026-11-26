@@ -23,5 +23,3 @@ i18n {
 		publicVisibility = false
 	}
 }
-
-

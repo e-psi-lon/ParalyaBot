@@ -13,9 +13,8 @@ mkGradleBuild {
     ../../../deps
     ../../../common
     ../../../ai
-    ./ai.nix
   ];
-  task = ":ai:distZip";
+  task = ":ai:shadowJar";
   buildDependencies = [
     build-logic
     deps-compile
@@ -23,6 +22,6 @@ mkGradleBuild {
   ];
   installPhase = ''
     mkdir -p $out
-    cp ai/build/distributions/ai-''$version.zip $out/
+    cp ai/build/libs/ai-''$version.jar $out/
   '';
 }

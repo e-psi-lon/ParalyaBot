@@ -239,14 +239,14 @@ class PluginExtension : Extension() {
 
     private val mutex = Mutex()
     private var lastCacheTime = 0L
-    private var cachedZipFiles: List<Path> = []
-    private suspend fun getAvailableZipFiles(): List<Path> = mutex.withLock {
+    private var cachedJarFiles: List<Path> = []
+    private suspend fun getAvailableJarFiles(): List<Path> = mutex.withLock {
         val now = System.currentTimeMillis()
         if (now - lastCacheTime > CACHE_DURATION_MS) {
-            cachedZipFiles = pluginsPath.listDirectoryEntries("*.zip")
+            cachedJarFiles = pluginsPath.listDirectoryEntries("*.jar")
             lastCacheTime = now
         }
-        return cachedZipFiles
+        return cachedJarFiles
     }
 
     fun Arguments.pluginId(name: Key, description: Key) = string {
@@ -272,12 +272,12 @@ class PluginExtension : Extension() {
         this.name = name
         this.description = description
         validate {
-            failIf(I18n.Plugins.Arguments.Error.zipNotFound.withOrdinalPlaceholders(value)) {
-                value !in getAvailableZipFiles().map { it.fileName.name }
+            failIf(I18n.Plugins.Arguments.Error.jarNotFound.withOrdinalPlaceholders(value)) {
+                value !in getAvailableJarFiles().map { it.fileName.name }
             }
         }
         autoComplete {
-            suggestStringMap(getAvailableZipFiles().associate { zip -> zip.nameWithoutExtension to zip.fileName.name })
+            suggestStringMap(getAvailableJarFiles().associate { jar -> jar.nameWithoutExtension to jar.fileName.name })
         }
     }
     inner class StartArguments : Arguments() {

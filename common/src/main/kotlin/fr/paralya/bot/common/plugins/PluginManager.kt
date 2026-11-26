@@ -86,7 +86,7 @@ class PluginManager(roots: List<Path>, enabled: Boolean) : KordExPluginManager(r
         val reloadStrategy = createReloadStrategy(
             pluginId,
             oldPluginPath = fullPath,
-            newPluginZipPath = newPath ?: fullPath,
+            newPluginJarPath = newPath ?: fullPath,
             logger
         )
         return reloadStrategy.reload()

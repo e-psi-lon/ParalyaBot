@@ -46,11 +46,11 @@ let
     PLUGIN_DIR="$PROJECT_ROOT/container/plugins"
     mkdir -p "$PLUGIN_DIR"
 
-    cp -f "$OUT_PATH"/*.zip "$PLUGIN_DIR/"
+    cp -f "$OUT_PATH"/*.jar "$PLUGIN_DIR/"
 
-    for zip in "$OUT_PATH"/*.zip; do
-        FILENAME=$(basename "$zip")
-        DIRNAME="''${FILENAME%.zip}"
+    for jar in "$OUT_PATH"/*.jar; do
+        FILENAME=$(basename "$jar")
+        DIRNAME="''${FILENAME%.jar}"
         if [ -d "$PLUGIN_DIR/$DIRNAME" ]; then
             rm -rf "$PLUGIN_DIR/$DIRNAME"
         fi
