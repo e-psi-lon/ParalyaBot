@@ -63,8 +63,8 @@ class LG : Extension() {
 			withTimeout(1000.milliseconds) {
 				super.setState(state)
 			}
-		} catch (timeout: TimeoutCancellationException) {
-			logger.warn(timeout) {
+		} catch (_: TimeoutCancellationException) {
+			logger.warn {
 				"KordEx's default setState hangs at boot because of an uninitialized Flow. " +
 						"This timeout allows the rest of the setup to continue"
 			}
