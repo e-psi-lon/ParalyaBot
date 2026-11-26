@@ -23,7 +23,7 @@ data class BotConfig(
 @Serializable
 internal data class PrivateBotConfig(
     val token: String = "",
-    val admins: List<ULong> = emptyList(),
+    val admins: List<ULong> = [],
     val dmLogChannelId: ULong = ULong.MIN_VALUE,
     val paralyaId: ULong = ULong.MIN_VALUE
 ) : ValidatedConfig {

@@ -39,22 +39,22 @@ import kotlinx.coroutines.flow.toList
 import org.koin.core.component.get
 import org.koin.core.component.inject
 
-private val requiredRoleChannels = listOf(
+private val requiredRoleChannels = [
 	LgChannelType.LOUPS_CHAT,
 	LgChannelType.LOUPS_VOTE,
 	LgChannelType.CORBEAU,
 	LgChannelType.PETITE_FILLE,
 	LgChannelType.CUPIDON,
 	LgChannelType.DATE_MYSTERE
-)
+]
 
-private val requiredMainChannels = listOf(
+private val requiredMainChannels = [
 	LgChannelType.ANNONCES_VILLAGE,
 	LgChannelType.VOTES,
 	LgChannelType.INTERVIEW,
 	LgChannelType.SUJETS,
 	LgChannelType.VILLAGE,
-)
+]
 
 private const val WEBHOOK_PF_NAME = "PF"
 private const val WEBHOOK_CUPIDON_NAME = "Cupidon"

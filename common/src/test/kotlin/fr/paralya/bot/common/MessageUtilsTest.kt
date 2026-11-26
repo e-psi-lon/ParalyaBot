@@ -30,16 +30,16 @@ class MessageUtilsTest {
 
     @Test
     fun `messages with different content are not similar`() {
-        val msg1 = mockMessage("hello", emptySet())
-        val msg2 = mockMessage("goodbye", emptySet())
+        val msg1 = mockMessage("hello", [])
+        val msg2 = mockMessage("goodbye", [])
 
         assertFalse(areMessagesSimilar(msg1, msg2))
     }
 
     @Test
     fun `messages with same content and no attachments are similar`() {
-        val msg1 = mockMessage("hello", emptySet())
-        val msg2 = mockMessage("hello", emptySet())
+        val msg1 = mockMessage("hello", [])
+        val msg2 = mockMessage("hello", [])
 
         assertTrue(areMessagesSimilar(msg1, msg2))
     }
@@ -48,8 +48,8 @@ class MessageUtilsTest {
     fun `messages with same content and matching attachments are similar regardless of order`() {
         val a1 = mockAttachment("b.png", 100, false)
         val a2 = mockAttachment("a.png", 200, true)
-        val msg1 = mockMessage("hello", setOf(a1, a2))
-        val msg2 = mockMessage("hello", setOf(a2, a1)) // reversed order
+        val msg1 = mockMessage("hello", [a1, a2])
+        val msg2 = mockMessage("hello", [a2, a1]) // reversed order
 
         assertTrue(areMessagesSimilar(msg1, msg2))
     }
@@ -58,8 +58,8 @@ class MessageUtilsTest {
     fun `messages with same content but different attachments are not similar`() {
         val a1 = mockAttachment("file.png", 100, false)
         val a2 = mockAttachment("file.png", 999, false) // different size
-        val msg1 = mockMessage("hello", setOf(a1))
-        val msg2 = mockMessage("hello", setOf(a2))
+        val msg1 = mockMessage("hello", [a1])
+        val msg2 = mockMessage("hello", [a2])
 
         assertFalse(areMessagesSimilar(msg1, msg2))
     }

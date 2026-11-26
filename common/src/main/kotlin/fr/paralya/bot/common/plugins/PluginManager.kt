@@ -119,7 +119,7 @@ class PluginManager(roots: List<Path>, enabled: Boolean) : KordExPluginManager(r
         if (plugins.containsKey(pluginId) && checkPluginState(pluginId, PluginState.STARTED)) {
             koinModules[pluginId]
                 ?.let { module ->
-                    getKoin().unloadModules(listOf(module))
+                    getKoin().unloadModules([module])
                     koinModules.remove(pluginId)
                 }
                 ?: logger.error {

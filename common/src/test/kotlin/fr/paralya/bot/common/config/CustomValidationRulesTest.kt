@@ -21,7 +21,7 @@ class CustomValidationRulesTest {
 		}
 	}
 
-	data class ListConfig(val items: List<String> = emptyList()) : ValidatedConfig {
+	data class ListConfig(val items: List<String> = []) : ValidatedConfig {
 		override fun validate(): ValidationResult<ValidatedConfig> {
 			return Validation<ListConfig> {
 				ListConfig::items { defined() }
@@ -40,7 +40,7 @@ class CustomValidationRulesTest {
 	data class MultiFieldConfig(
 		val value: String = "",
 		val count: Int = 0,
-		val items: List<String> = emptyList(),
+		val items: List<String> = [],
 		val snowflakeId: ULong = 0UL
 	) : ValidatedConfig {
 		override fun validate(): ValidationResult<ValidatedConfig> {
@@ -68,13 +68,13 @@ class CustomValidationRulesTest {
 
 	@Test
 	fun `defined constraint works for non-empty list`() {
-		val config = ListConfig(items = listOf("a", "b"))
+		val config = ListConfig(items = ["a", "b"])
 		assertTrue(config.validate().isValid)
 	}
 
 	@Test
 	fun `defined constraint fails for empty list`() {
-		val config = ListConfig(items = emptyList())
+		val config = ListConfig(items = [])
 		assertFalse(config.validate().isValid)
 	}
 
@@ -96,7 +96,7 @@ class CustomValidationRulesTest {
 		val config = MultiFieldConfig(
 			value = "test",
 			count = 10,
-			items = listOf("item1", "item2"),
+			items = ["item1", "item2"],
 			snowflakeId = SNOWFLAKE
 		)
 		assertTrue(config.validate().isValid)
@@ -107,7 +107,7 @@ class CustomValidationRulesTest {
 		val config = MultiFieldConfig(
 			value = "",
 			count = -5,
-			items = emptyList(),
+			items = [],
 			snowflakeId = 100UL
 		)
 		val result = config.validate()

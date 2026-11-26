@@ -89,7 +89,7 @@ class LG : Extension() {
 						return@adminOnly
 					}
 
-					val failed = mutableListOf<String>()
+					val failed: MutableList<String> = []
 					try {
 						guild?.members?.collect { member ->
 							if (member.hasRole(arguments.role)) runCatchingException {

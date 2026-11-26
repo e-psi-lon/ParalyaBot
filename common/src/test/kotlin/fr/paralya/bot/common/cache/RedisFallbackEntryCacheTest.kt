@@ -20,7 +20,7 @@ class RedisFallbackEntryCacheTest {
         val redis = mockk<RedisEntryCache<SomeType, String>>()
         val fallback = mockk<DataEntryCache<SomeType>>(relaxed = true)
         val description = description(SomeType::id)
-        val cache = RedisFallbackEntryCache(redis, fallback, description, mutableSetOf())
+        val cache = RedisFallbackEntryCache(redis, fallback, description, [])
 
         coEvery { redis.put(any<SomeType>()) } throws IllegalStateException("nope")
 
@@ -34,7 +34,7 @@ class RedisFallbackEntryCacheTest {
         val redis = mockk<RedisEntryCache<SomeType, String>>()
         val fallback = mockk<DataEntryCache<SomeType>>(relaxed = true)
         val description = description(SomeType::id)
-        val incompatible = mutableSetOf<KClass<*>>()
+        val incompatible: MutableSet<KClass<*>> = []
         val cache = RedisFallbackEntryCache(redis, fallback, description, incompatible)
 
         coEvery { redis.put(any<SomeType>()) } throws IllegalStateException("nope")
@@ -50,7 +50,7 @@ class RedisFallbackEntryCacheTest {
         val fallback = mockk<DataEntryCache<SomeType>>(relaxed = true)
         val description = description(SomeType::id)
         // pre-seeded, no need to trigger the exception path first
-        val incompatible = mutableSetOf<KClass<*>>(description.klass)
+        val incompatible: MutableSet<KClass<*>> = [description.klass]
         val cache = RedisFallbackEntryCache(redis, fallback, description, incompatible)
 
         cache.put(SomeType())
@@ -66,7 +66,7 @@ class RedisFallbackEntryCacheTest {
         val description = description(SomeType::id)
         val redisQuery = mockk<QueryBuilder<SomeType>>()
         every { redis.query() } returns redisQuery
-        val cache = RedisFallbackEntryCache(redis, fallback, description, mutableSetOf())
+        val cache = RedisFallbackEntryCache(redis, fallback, description, [])
 
         val result = cache.query()
 
@@ -80,7 +80,7 @@ class RedisFallbackEntryCacheTest {
         val redis = mockk<RedisEntryCache<SomeType, String>>()
         val fallback = mockk<DataEntryCache<SomeType>>(relaxed = true)
         val description = description(SomeType::id)
-        val cache = RedisFallbackEntryCache(redis, fallback, description, mutableSetOf(description.klass))
+        val cache = RedisFallbackEntryCache(redis, fallback, description, [description.klass])
 
         cache.query()
 

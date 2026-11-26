@@ -241,7 +241,7 @@ suspend fun FollowupMessageCreateBuilder.addHtmlExport(
             div("chatlog") {
                 div("chatlog__messages-group") {
                     messageList.forEachIndexed { index, message ->
-                        discordMessageContainer(message, index, mentionedUsers.getOrElse(index) { emptyList() })
+                        discordMessageContainer(message, index, mentionedUsers.getOrElse(index) { [] })
                         counter++
                     }
                 }

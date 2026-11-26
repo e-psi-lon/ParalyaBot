@@ -28,9 +28,9 @@ abstract class Plugin: KordExPlugin() {
     abstract val name: String
     abstract val key: Key
     @PublishedApi
-    internal val components = mutableListOf<Module>()
+    internal val components: MutableList<Module> = []
 
-    private val cachedClasses = mutableSetOf<DataDescription<*, *>>()
+    private val cachedClasses: MutableSet<DataDescription<*, *>> = []
 
     @PublishedApi
     internal val configManager by inject<ConfigManager>()

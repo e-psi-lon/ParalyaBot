@@ -59,7 +59,7 @@ class Monitoring : Extension() {
             name = I18n.Monitoring.Command.name
             description = I18n.Monitoring.Command.description
 
-            adminOnly(listOf(botDeveloper)) {
+            adminOnly([botDeveloper]) {
                 respond {
                     buildMonitoringEmbed()
                 }

@@ -1,5 +1,6 @@
 package fr.paralya.bot.lg
 
+import dev.kord.common.entity.Snowflake
 import dev.kord.core.entity.User
 import dev.kord.rest.builder.message.embed
 import dev.kordex.core.checks.hasRole
@@ -136,7 +137,7 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerVoti
 			val votes = LgChannelType.VOTES.toId()
 			val voteLoups = LgChannelType.LOUPS_VOTE.toId()
 			val voteCorbeau = LgChannelType.CORBEAU.toId()
-			val voteChannels = listOf(votes, voteLoups, voteCorbeau)
+			val voteChannels = [votes, voteLoups, voteCorbeau]
 
 			if (channelId !in voteChannels) {
 				respond { content = Lg.Vote.Response.Error.cantVoteHere.contextTranslate() }
@@ -226,8 +227,8 @@ suspend fun <C : EphemeralSlashCommandContext<*, *>> C.validateVoteChannel(error
 	val votes = LgChannelType.VOTES.toId()
 	val loups = LgChannelType.LOUPS_CHAT.toId()
 	val loupsVotes = LgChannelType.LOUPS_VOTE.toId()
-	val dayChannels = setOf(village, votes)
-	val nightChannels = setOf(loups, loupsVotes)
+	val dayChannels: Set<Snowflake> = [village, votes]
+	val nightChannels: Set<Snowflake> = [loups, loupsVotes]
 
 	return when (channel.id) {
 		in dayChannels -> PhaseType.DAY

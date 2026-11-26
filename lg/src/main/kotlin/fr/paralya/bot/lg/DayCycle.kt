@@ -29,11 +29,11 @@ import fr.paralya.bot.lg.I18n as Lg
 import org.koin.core.component.get
 import org.koin.core.component.inject
 
-private val DAY_CHANNELS = listOf(
+private val DAY_CHANNELS = [
 	LgChannelType.VILLAGE,
 	LgChannelType.VOTES,
 	LgChannelType.SUJETS
-)
+]
 
 /**
  * Registers the commands for managing the day and night cycle in the game.
@@ -98,7 +98,7 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerDayC
 				}
 			}
 			newVoteWerewolf.apply {
-				setChoices(emptyList())
+				setChoices([])
 				voteManager.putVote(this)
 			}
 			botCache.nextPhase()
@@ -114,7 +114,7 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerDayC
 				?.filterByRole(aliveRole)
 				?.collect { member ->
 					val reason = Lg.System.Permissions.Day.reason.contextTranslate()
-					listOf(loupVote, loupChat).forEach { actualChannel ->
+					[loupVote, loupChat].forEach { actualChannel ->
 						actualChannel?.editMemberPermission(member.id) {
 							allowed += Permission.ViewChannel
 							denied += Permission.SendMessages
@@ -178,7 +178,7 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerDayC
 				respond { content = response }
 			}
 			newVoteVillage.apply {
-				setChoices(emptyList())
+				setChoices([])
 				voteManager.putVote(this)
 			}
 			botCache.nextPhase()
@@ -201,7 +201,7 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerDayC
 				?.collect { member ->
 					val reason = Lg.System.Permissions.Night.reason.contextTranslate()
 
-					listOf(loupChat, loupVote).forEach { actualChannel ->
+					[loupChat, loupVote].forEach { actualChannel ->
 						actualChannel?.editMemberPermission(member.id) {
 							allowed += Permission.ViewChannel + Permission.SendMessages
 							this.reason = reason

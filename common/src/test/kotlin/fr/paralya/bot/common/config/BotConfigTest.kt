@@ -19,7 +19,7 @@ class BotConfigTest {
 		// Arrange
 		val config = PrivateBotConfig(
 			token = "valid-token",
-			admins = listOf(SNOWFLAKE1),
+			admins = [SNOWFLAKE1],
 			dmLogChannelId = SNOWFLAKE2,
 			paralyaId = SNOWFLAKE3
 		)
@@ -36,7 +36,7 @@ class BotConfigTest {
 		// Arrange
 		val config = PrivateBotConfig(
 			token = "",
-			admins = listOf(SNOWFLAKE1),
+			admins = [SNOWFLAKE1],
 			dmLogChannelId = SNOWFLAKE2,
 			paralyaId = SNOWFLAKE3
 		)
@@ -53,7 +53,7 @@ class BotConfigTest {
 		// Arrange
 		val config = PrivateBotConfig(
 			token = "valid-token",
-			admins = emptyList(),
+			admins = [],
 			dmLogChannelId = SNOWFLAKE2,
 			paralyaId = SNOWFLAKE3
 		)
@@ -70,7 +70,7 @@ class BotConfigTest {
 		// Arrange
 		val config = PrivateBotConfig(
 			token = "valid-token",
-			admins = listOf(SNOWFLAKE1, SNOWFLAKE2, SNOWFLAKE3),
+			admins = [SNOWFLAKE1, SNOWFLAKE2, SNOWFLAKE3],
 			dmLogChannelId = SNOWFLAKE4,
 			paralyaId = SNOWFLAKE4
 		)

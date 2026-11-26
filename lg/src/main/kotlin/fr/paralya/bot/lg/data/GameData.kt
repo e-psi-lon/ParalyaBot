@@ -31,7 +31,7 @@ data class GameData(
 	val lastWerewolfMessageSender: Snowflake? = null,
 	val isProfilePictureFlipped: Boolean = false,
 	val channels: Map<String, Snowflake> = mapOf(),
-	val interviews: List<Snowflake> = listOf()
+	val interviews: List<Snowflake> = []
 ) {
 	@Transient
 	internal val id = GAME_DATA_ID

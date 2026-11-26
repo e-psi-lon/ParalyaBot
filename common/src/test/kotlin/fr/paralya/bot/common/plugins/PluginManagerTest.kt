@@ -54,7 +54,7 @@ private class NotAPluginAtAll : Pf4jPlugin()
 class PluginManagerTest {
 
     private fun buildManager(): PluginManager =
-        PluginManager(roots = listOf(Path("/fake/plugins")), enabled = true)
+        PluginManager(roots = [Path("/fake/plugins")], enabled = true)
 
     private fun wrapperFor(clazz: Class<*>, id: String = "test-plugin"): PluginWrapper {
         val wrapper = mockk<PluginWrapper>(relaxed = true)

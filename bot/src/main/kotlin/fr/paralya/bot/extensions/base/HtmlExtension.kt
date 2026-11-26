@@ -34,7 +34,7 @@ inline fun FlowContent.postambleEntry(crossinline block: DIV.() -> Unit) = div("
 
 fun FlowContent.postambleEntry(content: String) = postambleEntry { +content }
 
-private val DISCORD_SYSTEM_MESSAGES_VISIBLE: Set<MessageType> = setOf(
+private val DISCORD_SYSTEM_MESSAGES_VISIBLE: Set<MessageType> = [
     MessageType.RecipientAdd,
     MessageType.RecipientRemove,
     MessageType.Call,
@@ -43,9 +43,9 @@ private val DISCORD_SYSTEM_MESSAGES_VISIBLE: Set<MessageType> = setOf(
     MessageType.ChannelPinnedMessage,
     MessageType.UserJoin,
     MessageType.ThreadCreated
-)
+]
 
-private val DISCORD_SYSTEM_MESSAGES_HIDDEN: Set<MessageType> = setOf(
+private val DISCORD_SYSTEM_MESSAGES_HIDDEN: Set<MessageType> = [
     MessageType.GuildBoost,
     MessageType.GuildBoostTier1,
     MessageType.GuildBoostTier2,
@@ -69,7 +69,7 @@ private val DISCORD_SYSTEM_MESSAGES_HIDDEN: Set<MessageType> = setOf(
     // MessageType.GuildIncidentReportFalseAlarm,
     MessageType.PurchaseNotification,
     // MessageType.PollResult
-)
+]
 
 private fun iconForMessageType(type: MessageType): String = when (type) {
     MessageType.RecipientAdd -> "join-icon"

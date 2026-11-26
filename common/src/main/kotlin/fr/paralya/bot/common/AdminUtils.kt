@@ -24,7 +24,7 @@ import org.koin.core.component.inject
  * @param action The action to be executed if the user is an admin.
  */
 fun <C : SlashCommandContext<*, A, M>, A : Arguments, M : ModalForm> SlashCommand<C, A, M>.adminOnly(
-	extraAllowList: List<ULong> = emptyList(),
+	extraAllowList: List<ULong> = [],
 	action: suspend C.(M?) -> Unit,
 ) {
 	val configManager by inject<ConfigManager>()

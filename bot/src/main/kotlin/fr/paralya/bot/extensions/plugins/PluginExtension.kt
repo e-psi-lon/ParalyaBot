@@ -86,7 +86,7 @@ class PluginExtension : Extension() {
                 name = I18n.Plugins.List.Command.name
                 description = I18n.Plugins.List.Command.description
 
-                adminOnly(listOf(botDeveloper)) {
+                adminOnly([botDeveloper]) {
                     respond {
                         embed {
                             title = I18n.Plugins.List.Response.Embed.title.contextTranslate()
@@ -109,7 +109,7 @@ class PluginExtension : Extension() {
                 name = I18n.Plugins.Reload.Command.name
                 description = I18n.Plugins.Reload.Command.description
 
-                adminOnly(listOf(botDeveloper)) {
+                adminOnly([botDeveloper]) {
                     val reloadResult = pluginManager.reloadPlugin(
                         arguments.oldPluginId,
                         pluginsPath.resolve(arguments.newPluginPath)
@@ -171,7 +171,7 @@ class PluginExtension : Extension() {
                 name = I18n.Plugins.Start.Command.name
                 description = I18n.Plugins.Start.Command.description
 
-                adminOnly(listOf(botDeveloper)) {
+                adminOnly([botDeveloper]) {
                     val result = pluginManager.tryLoadAndStartPlugin(Path(arguments.pluginPath))
                     respond {
                         val state = result.getOrNull()
@@ -204,7 +204,7 @@ class PluginExtension : Extension() {
             ephemeralSubCommand(::StopArguments) {
                 name = I18n.Plugins.Stop.Command.name
                 description = I18n.Plugins.Stop.Command.description
-                adminOnly(listOf(botDeveloper)) {
+                adminOnly([botDeveloper]) {
                     val result = pluginManager.tryUnloadPlugin(arguments.pluginId)
                     respond {
                         val state = result.getOrNull()
@@ -239,7 +239,7 @@ class PluginExtension : Extension() {
 
     private val mutex = Mutex()
     private var lastCacheTime = 0L
-    private var cachedZipFiles: List<Path> = emptyList()
+    private var cachedZipFiles: List<Path> = []
     private suspend fun getAvailableZipFiles(): List<Path> = mutex.withLock {
         val now = System.currentTimeMillis()
         if (now - lastCacheTime > CACHE_DURATION_MS) {

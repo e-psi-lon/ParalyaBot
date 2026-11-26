@@ -25,7 +25,7 @@ data class VoteData(
 	val type: PhaseType,
 	val isCurrent: Boolean = false,
 	val votes: Map<Voter, Target> = emptyMap(),
-	val choices: List<Target> = listOf(),
+	val choices: List<Target> = [],
 	val corbeau: Target? = null,
 ) {
 	companion object {

@@ -141,7 +141,7 @@ class ConfigManager internal constructor(private val configFile: Path) : KordExK
 
 	internal fun unregisterConfig(name: String) {
 		configs.remove(name)?.let { (module, _) ->
-			getKoin().unloadModules(listOf(module))
+			getKoin().unloadModules([module])
 			logger.debug { "Koin module for $name unloaded successfully" }
 		} ?: logger.warn { "No Koin module found for $name" }
 	}
