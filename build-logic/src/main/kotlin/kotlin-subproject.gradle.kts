@@ -1,16 +1,17 @@
 import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.kotlin.dsl.exclude
-import org.gradle.kotlin.dsl.kotlin
 import org.gradle.kotlin.dsl.the
 
 plugins {
     id("kotlin-common")
-    kotlin("plugin.serialization")
-    id("dev.detekt")
 }
 
 val libs = the<LibrariesForLibs>()
 
+pluginManager.apply {
+    apply(libs.plugins.kotlinx.serialization.get().pluginId)
+    apply(libs.plugins.detekt.get().pluginId)
+}
 val excludedDependencies = listOf(
     "net.fellbaum" to "jemoji",
     "commons-validator" to "commons-validator",

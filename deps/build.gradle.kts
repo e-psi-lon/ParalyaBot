@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kordex.gradle)
     alias(libs.plugins.kordex.i18n)
     `java-test-fixtures`
-    alias(libs.plugins.shadow)
+    id(libs.plugins.shadow.get().pluginId)
 }
 
 group = "fr.paralya.bot"

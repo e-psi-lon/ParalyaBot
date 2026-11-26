@@ -2,11 +2,13 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.withType
 import org.gradle.accessors.dm.LibrariesForLibs
 
+val libs = the<LibrariesForLibs>()
+
 plugins {
 	kotlin("jvm")
-	id("org.jetbrains.kotlinx.kover")
 }
-val libs = the<LibrariesForLibs>()
+
+pluginManager.apply(libs.plugins.kover.get().pluginId)
 
 
 kotlin {
