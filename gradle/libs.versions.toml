@@ -35,6 +35,15 @@ kord-cache-redis = { group = "dev.kord.cache", name = "cache-redis", version.ref
 kordex-i18n-runtime = { group = "dev.kordex.i18n", name = "i18n", version.ref = "kordex-i18n" }
 junit = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit" }
 junit-launcher = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junit" }
+# Snapshots: they don't have a version because enforcement has to be applied through constraints
+kordex-annotations = { group =  "dev.kordex", name = "annotations", version.ref = "kordex-library" }
+kordex-token-parser = { group =  "dev.kordex", name = "token-parser", version.ref = "kordex-library" }
+kordex-data-api = { group =  "dev.kordex.data", name = "api", version.ref = "kordex-data-api" }
+kord-core = { group =  "dev.kord", name = "kord-core", version.ref = "kord-core" }
+kord-common = { group =  "dev.kord", name = "kord-common", version.ref = "kord-common" }
+kord-gateway = { group =  "dev.kord", name = "kord-gateway", version.ref = "kord-gateway" }
+kord-rest = { group =  "dev.kord", name = "kord-rest", version.ref = "kord-rest" }
+kord-voice = { group =  "dev.kord", name = "kord-voice", version.ref = "kord-voice" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

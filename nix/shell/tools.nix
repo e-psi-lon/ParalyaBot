@@ -2,11 +2,6 @@
     lib,
     writeShellScriptBin,
     writeShellApplication,
-    coreutils,
-    curl,
-    gawk,
-    gnugrep,
-    gnused,
 }:
 let
   inherit (import ./common.nix) requireRoot;
@@ -87,8 +82,10 @@ let
 
   snapshot-check = writeShellApplication {
     name = "snapshot-check";
-    runtimeInputs = [ coreutils curl gawk gnugrep gnused ];
-    text = builtins.readFile ./snapshot-check.sh;
+    text = ''
+        ${requireRoot}
+        exec "$PROJECT_ROOT/gradlew" :checkSnapshotVersions
+    '';
   };
 in
 {
