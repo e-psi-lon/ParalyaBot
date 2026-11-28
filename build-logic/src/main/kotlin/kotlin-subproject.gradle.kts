@@ -20,26 +20,49 @@ val excludedDependencies = listOf(
 )
 
 configurations.configureEach {
-    excludedDependencies.forEach { (group, module) -> exclude(group = group, module = module) }
+    excludedDependencies.forEach { (group, module) ->
+        exclude(group = group, module = module)
+    }
 
     resolutionStrategy.dependencySubstitution {
-        listOf("annotations", "token-parser").forEach {
-            substitute(module("dev.kordex:$it"))
-                .using(module("dev.kordex:$it:${libs.versions.kordex.library.get()}"))
-        }
-        substitute(module("dev.kordex.data:api"))
-            .using(module("dev.kordex.data:api:${libs.versions.kordex.data.api.get()}"))
+        val kordexLibraries = listOf(
+            libs.kordex.annotations,
+            libs.kordex.token.parser
+        )
 
-        mapOf(
-            "kord-core" to libs.versions.kord.core,
-            "kord-voice" to libs.versions.kord.voice,
-            "kord-common" to libs.versions.kord.common,
-            "kord-gateway" to libs.versions.kord.gateway,
-            "kord-rest" to libs.versions.kord.rest,
-        ).forEach { (artifact, version) ->
-            listOf(artifact, "$artifact-jvm").forEach { coordinate ->
-                substitute(module("dev.kord:$coordinate"))
-                    .using(module("dev.kord:$coordinate:${version.get()}"))
+        kordexLibraries.forEach { dependency ->
+            val module = dependency.get().module
+
+            substitute(module("${module.group}:${module.name}"))
+                .using(module("${module.group}:${module.name}:${dependency.get().versionConstraint.requiredVersion}"))
+        }
+
+        val kordexDataApi = libs.kordex.data.api
+        kordexDataApi.get().module.let { module ->
+            substitute(module("${module.group}:${module.name}"))
+                .using(
+                    module(
+                        "${module.group}:${module.name}:${kordexDataApi.get().versionConstraint.requiredVersion}"
+                    )
+                )
+        }
+
+        val kordModules = listOf(
+            libs.kord.core,
+            libs.kord.voice,
+            libs.kord.common,
+            libs.kord.gateway,
+            libs.kord.rest,
+        )
+
+        kordModules.forEach { dependency ->
+            val module = dependency.get().module
+            val coordinates = "${module.group}:${module.name}"
+            val version = dependency.get().versionConstraint.requiredVersion
+
+            listOf(coordinates, "$coordinates-jvm").forEach { coordinate ->
+                substitute(module(coordinate))
+                    .using(module("$coordinate:$version"))
             }
         }
     }
