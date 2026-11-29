@@ -2,12 +2,12 @@
  "!comment": "This is a nixpkgs Gradle dependency lockfile. For more details, refer to the Gradle section in the nixpkgs manual.",
  "!version": 1,
  "https://repo.kordex.dev/mirror/dev": {
-  "kord#kord-core-voice/0.19.0-20261124.193902-20/SNAPSHOT": {
+  "kord#kord-core-voice/0.19.0-20261126.095749-21/SNAPSHOT": {
    "jar": "sha256-zkiBWq/gLdPgScIytxI8zRZiIvpEKFyKyL3f/c4G+48=",
    "module": "sha256-b3CtWuHx03WB3jvqjdadH4YsXQy+JV2DT3fIdOC0CmQ=",
    "pom": "sha256-sVqu7qLHWbLFl3y75HETgr/ZcAGN27QIhd4X8OfyYAA="
   },
-  "kord#kord-voice/0.19.0-20261124.193902-19/SNAPSHOT": {
+  "kord#kord-voice/0.19.0-20261126.095749-20/SNAPSHOT": {
    "jar": "sha256-LjHXsHKzM2FjVU7feXEIOW2GMQHFQ77Xzt95lUxFPHk=",
    "module": "sha256-l/LzWloIk1pr+XH0U/VwZnRyf3L/3iJYEE3XmUBRnzc=",
    "pom": "sha256-6w3Dl1H0PTDpsZtqbtZhxnXWr+6tJ+VolV5maFBZ59k="
@@ -457,13 +457,13 @@
   }
  },
  "https://snapshots-repo.kordex.dev/dev": {
-  "kordex#kord-extensions/2.7.0-20261110.170508-4/SNAPSHOT": {
-   "module": "sha256-lP6ux/zXHZAG0FM72xGqekbf4P7xtziHQ54KKWNpQ6Q="
+  "kordex#kord-extensions/2.7.0-20261126.215302-5/SNAPSHOT": {
+   "module": "sha256-raZ/LIZGWDn7K7zOIWrrGaPO98T/FRAfTjdRrrzJ+n8="
   },
   "kordex/kord-extensions/2.7.0-SNAPSHOT/maven-metadata": {
    "xml": {
     "groupId": "dev.kordex",
-    "lastUpdated": "20261110170508"
+    "lastUpdated": "20261126215302"
    }
   }
  }
