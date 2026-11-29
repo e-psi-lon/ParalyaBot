@@ -66,9 +66,11 @@ let
 
           "$IMAGE_PATH" | gzip --fast | skopeo copy \
             --dest-creds "$creds" \
+            --insecure-policy \
             docker-archive:/dev/stdin "$ref:$PUBLISH_VERSION"
 
           skopeo copy --src-creds "$creds" --dest-creds "$creds" \
+            --insecure-policy \
             "$ref:$PUBLISH_VERSION" "$ref:latest"
         '';
       };
