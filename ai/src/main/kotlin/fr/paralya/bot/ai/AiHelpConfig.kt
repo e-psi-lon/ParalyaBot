@@ -3,10 +3,10 @@ package fr.paralya.bot.ai
 import fr.paralya.bot.common.config.ValidatedConfig
 import io.konform.validation.Validation
 import io.konform.validation.ValidationResult
+import io.konform.validation.constraints.minLength
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-
 
 @Serializable
 enum class GeminiModel {
@@ -41,24 +41,25 @@ internal data class AiHelpConfig(
     private val geminiToken: String,
     val responseMode: ResponseMode = ResponseMode.BOTH,
     val channelRestrictionMode: ChannelRestrictionMode = ChannelRestrictionMode.ALL,
-    val allowDMs: Boolean = false,
-    val rateLimitEnabled: Boolean = false,
+    val isDmAllowed: Boolean = false,
+    val isRateLimitEnabled: Boolean = false,
     val cooldownSeconds: Int = 150,
     val bypassRoles: List<ULong>,
     val bypassUsers: List<ULong>,
-    val notifyOnRateLimit: Boolean = false,
+    val hasToNotifyOnRateLimit: Boolean = false,
     ) : ValidatedConfig {
 
     @Transient
     private val validator = Validation {
-
+        AiHelpConfig::geminiToken {
+            minLength(1) hint "Gemini token must not be empty"
+        }
     }
 
     override fun validate(): ValidationResult<AiHelpConfig> =
         validator(this)
 
     fun getGeminiClient() {
-
+        TODO("Not yet implemented")
     }
-
 }
