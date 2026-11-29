@@ -1,0 +1,26 @@
+name: Build cache Docker image
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-image:
+    runs-on: nix
+    steps:
+      - name: Checkout repo
+        uses: https://data.forgejo.org/actions/checkout@v6
+
+      - name: Setup Nix
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | \
+            sh -s -- install linux --init none --no-confirm \
+              --extra-conf "sandbox = true
+          build-users-group ="
+          echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
+
+      - name: Build and publish image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: nix develop .#ci-bot-cache --command publish-bot-cache

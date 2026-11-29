@@ -1,0 +1,59 @@
+name: Build ParalyaBot plugin
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin to build
+        required: true
+        type: choice
+        options:
+          - lg
+          - sta
+
+permissions:
+  contents: read
+
+jobs:
+  build-plugin:
+    runs-on: nix
+    steps:
+      - name: Checkout repo
+        uses: https://data.forgejo.org/actions/checkout@v6
+
+      - name: Setup Nix
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | \
+            sh -s -- install linux --init none --no-confirm \
+              --extra-conf "sandbox = true
+          build-users-group ="
+          echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
+
+      - name: Build and publish plugin
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          nix develop .#ci-plugin --command bash -euo pipefail -c '
+            PLUGIN_PATH=$(build-plugin "$PLUGIN")
+            PLUGIN_JAR=$(find "$PLUGIN_PATH" -maxdepth 1 -type f -name "*.jar" -print -quit)
+            if [ -z "$PLUGIN_JAR" ]; then
+              echo "No plugin JAR found in $PLUGIN_PATH" >&2
+              exit 1
+            fi
+
+            FILENAME=$(basename "$PLUGIN_JAR")
+            PLUGIN_VERSION="${FILENAME#"$PLUGIN"-}"
+            PLUGIN_VERSION="${PLUGIN_VERSION%.jar}"
+            SERVER_URL="${FORGEJO_SERVER_URL%/}"
+            HOST="${SERVER_URL#*://}"
+            HOST="${HOST%%/*}"
+            NETRC=$(mktemp)
+            trap "rm -f \"$NETRC\"" EXIT
+            chmod 600 "$NETRC"
+            printf "machine %s login %s password %s\n" "$HOST" "$FORGEJO_ACTOR" "$REGISTRY_TOKEN" > "$NETRC"
+
+            curl --fail-with-body --silent --show-error \
+              --netrc-file "$NETRC" \
+              --upload-file "$PLUGIN_JAR" \
+              "$SERVER_URL/api/packages/$FORGEJO_REPOSITORY_OWNER/generic/paralyabot-$PLUGIN/$PLUGIN_VERSION/$FILENAME"
+          '

@@ -3,10 +3,10 @@ usage() {
 Usage: pbot [target] <verb> [args...]
 
 Without a target, the verb applies to all components (cache, then bot):
-  pbot build | run | up
+  pbot publish | build | run | up
 
 Targets:
-  bot, cache      build | run [container-name] | up [container-name]
+  bot, cache      publish | build | run [container-name] | up [container-name]
   plugin          build <name> [keep-result] | deploy <name>
   deps            update [package]
 

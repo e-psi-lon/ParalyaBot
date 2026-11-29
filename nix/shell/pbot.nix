@@ -17,6 +17,7 @@ let
   };
 
   allVerbs = [
+    "publish"
     "build"
     "run"
     "up"

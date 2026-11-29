@@ -1,4 +1,4 @@
-{ lib, writeShellScriptBin }:
+{ lib, writeShellScriptBin, writeShellApplication, skopeo, gzip }:
 let
   inherit (import ./common.nix) requireRoot;
   network = "paralya-bot-network";
@@ -13,6 +13,10 @@ let
         echo "Neither docker nor podman found" >&2
         exit 1
     fi
+  '';
+  prepareBuild = c: ''
+      ${requireRoot}
+      IMAGE_PATH=$(nix build "$PROJECT_ROOT#${c.imageAttr}" --print-out-paths --show-trace)
   '';
 
   definitions = {
@@ -38,14 +42,46 @@ let
   mkComponent =
     c:
     let
-      build = writeShellScriptBin "build-${c.name}" ''
-        set -e
-        ${requireRoot}
-        ${detectRuntime}
-        IMAGE_PATH=$(nix build "$PROJECT_ROOT#${c.imageAttr}" --print-out-paths --show-trace)
-        echo "Loading ${c.name} image into $RUNTIME..."
-        "$IMAGE_PATH" | "$RUNTIME" load
-      '';
+      publish = writeShellApplication {
+        name = "publish-${c.name}";
+        runtimeInputs = [ skopeo gzip ];
+        text = ''
+          ${prepareBuild c}
+          echo "Publishing ${c.name} image..."
+          if [ -z "''${PUBLISH_VERSION:-}" ]; then
+              echo "PUBLISH_VERSION must be set to publish an image." >&2
+              exit 1
+          fi
+          if [ -z "''${FORGEJO_SERVER_URL:-}" ] || [ -z "''${FORGEJO_ACTOR:-}" ] || \
+             [ -z "''${REGISTRY_TOKEN:-}" ] || [ -z "''${FORGEJO_REPOSITORY_OWNER:-}" ]; then
+              echo "Forgejo registry credentials and repository details must be set." >&2
+              exit 1
+          fi
+          HOST="''${FORGEJO_SERVER_URL#http://}"
+          HOST="''${HOST#https://}"
+          HOST="''${HOST%/}"
+
+          ref="docker://$HOST/$FORGEJO_REPOSITORY_OWNER/${c.image}"
+          creds="$FORGEJO_ACTOR:$REGISTRY_TOKEN"
+
+          "$IMAGE_PATH" | gzip --fast | skopeo copy \
+            --dest-creds "$creds" \
+            docker-archive:/dev/stdin "$ref:$PUBLISH_VERSION"
+
+          skopeo copy --src-creds "$creds" --dest-creds "$creds" \
+            "$ref:$PUBLISH_VERSION" "$ref:latest"
+        '';
+      };
+
+      build = writeShellApplication {
+        name = "build-${c.name}";
+        text = ''
+          ${prepareBuild c}
+          ${detectRuntime}
+          echo "Loading ${c.name} image into $RUNTIME..."
+          "$IMAGE_PATH" | "$RUNTIME" load
+        '';
+      };
 
       run = writeShellScriptBin "run-${c.name}" ''
         set -e
@@ -68,7 +104,7 @@ let
       '';
     in
     {
-      inherit build run up;
+      inherit publish build run up;
     };
 in
 {

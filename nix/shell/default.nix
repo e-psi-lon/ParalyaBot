@@ -3,6 +3,8 @@
   mkShell,
   mkShellNoCC,
   go,
+  curl,
+  skopeo,
   golangci-lint,
   project-jdk,
   extractVersion,
@@ -20,17 +22,13 @@ let
 
   mkCiShell =
     {
-      versionVar,
       version,
-      build,
+      publish,
     }:
     mkShellNoCC {
-      packages = [ build ];
+      packages = [ publish skopeo ];
       shellHook = rootHook + ''
-        export ${versionVar}=${version}
-        if [ -n "''${GITHUB_ENV:-}" ]; then
-          echo "${versionVar}=${version}" >> "$GITHUB_ENV"
-        fi
+        export PUBLISH_VERSION="${version}"
       '';
     };
 in
@@ -52,18 +50,16 @@ in
   };
 
   ci-bot = mkCiShell {
-    versionVar = "PARALYABOT_VERSION";
     version = extractVersion "paralyabot.version";
-    build = components.bot.build;
+    publish = components.bot.publish;
   };
 
   ci-bot-cache = mkCiShell {
-    versionVar = "PARALYABOT_CACHE_VERSION";
     version = extractVersion "paralyabot.cache.version";
-    build = components.cache.build;
+    publish = components.cache.publish;
   };
   ci-plugin = mkShellNoCC {
-    packages = [ tools.build-plugin ];
+    packages = [ tools.build-plugin curl ];
     shellHook = rootHook;
   };
 }
