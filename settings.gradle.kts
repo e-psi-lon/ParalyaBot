@@ -51,7 +51,7 @@ dependencyResolutionManagement {
 		}
 	}
 }
-
+@Suppress("UnstableApiUsage")
 gradle.extra["mavenRepoUrls"] = dependencyResolutionManagement.repositories
 	.withType<MavenArtifactRepository>()
 	.map { it.url.toString().trimEnd('/') }
