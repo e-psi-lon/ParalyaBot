@@ -1,6 +1,6 @@
 services:
   paralyabot-cache:
-    image: ghcr.io/e-psi-lon/paralyabot-cache:latest
+    image: git.e-psi-lon.dev/e-psi-lon/paralyabot-cache:latest
     container_name: paralyabot-cache
     restart: unless-stopped
 
@@ -11,7 +11,7 @@ services:
       retries: 5
       start_period: 10s
   paralyabot:
-    image: ghcr.io/e-psi-lon/paralyabot:latest
+    image: git.e-psi-lon.dev/e-psi-lon/paralyabot:latest
     container_name: paralyabot
     volumes:
       - ./container:/app/external
