@@ -16,7 +16,7 @@ ParalyaBot keeps its core Discord integration and shared infrastructure in the m
 - **Core Discord commands**: start or stop a configured game, export channel history as text or partially supported HTML, relay direct messages to a configured log channel, and report system monitoring.
 - **Werewolf/Loup-Garou plugin**: game setup, day/night cycles, role channels, voting, vote withdrawal, and vote administration.
 - **First-party plugin system**: plugins register configuration, Koin components, cache entries, extensions, and game modes through shared interfaces.
-- **Plugin lifecycle commands**: host operators can list, start, stop, and reload plugin ZIP distributions.
+- **Plugin lifecycle commands**: host operators can list, start, stop, and reload plugin JAR distributions.
 - **Redis-compatible caching**: externalizes cached data outside the bot process, with in-memory fallback for data that cannot use the external cache.
 - **French-first internationalization**: generated translation bundles are used throughout the bot and plugins.
 
@@ -36,7 +36,7 @@ ParalyaBot keeps its core Discord integration and shared infrastructure in the m
 
 The repository is a Gradle multi-project build. Plugin distributions are loaded dynamically at runtime.
 
-`container/` is a git-ignored runtime mount used for `config.conf` and plugin ZIP files. It's meant for local or Docker execution.
+`container/` is a git-ignored runtime mount used for `config.conf` and plugin JAR files. It's meant for local or Docker execution.
 
 ## Requirements
 
@@ -88,7 +88,7 @@ Runtime environment variables:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `PARALYA_BOT_CONFIG_FILE` | `config.conf` | HOCON configuration path |
-| `PARALYA_BOT_PLUGINS_DIR` | `./plugins` | Directory containing plugin ZIP distributions |
+| `PARALYA_BOT_PLUGINS_DIR` | `./plugins` | Directory containing plugin JAR distributions |
 | `KORD_CACHE_URL` | `redis://localhost:6379` | Redis-compatible cache URL |
 | `BOT_DEVELOPER_ID` | none | Discord user ID with access to plugin lifecycle commands |
 
@@ -109,7 +109,7 @@ ParalyaBot/
 └── container/
     ├── config.conf
     └── plugins/
-        └── lg-0.1.0.zip
+        └── lg-0.1.0.jar
 ```
 
 From the branch root:
@@ -120,7 +120,7 @@ docker compose up -d
 docker compose logs -f paralyabot
 ```
 
-The container reads `config.conf` from `/app/external/config.conf` and plugin ZIPs from `/app/external/plugins`. Plugin files can be listed, started, stopped, or reloaded through the host-oriented plugin commands.
+The container reads `config.conf` from `/app/external/config.conf` and plugin JARs from `/app/external/plugins`. Plugin files can be listed, started, stopped, or reloaded through the host-oriented plugin commands.
 
 ## Development with Nix
 
@@ -160,7 +160,7 @@ The lower-level Gradle wrapper is available when a specific build task is needed
 ./gradlew test
 ./gradlew check
 ./gradlew build
-./gradlew lg:distZip
+./gradlew lg:shadowJar
 ```
 
 Set `KORD_CACHE_URL` when Redis-compatible storage is not available at `redis://localhost:6379`.
