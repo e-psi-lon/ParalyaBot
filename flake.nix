@@ -1,7 +1,7 @@
 {
   description = "The official flake for ParalyaBot, the Discord bot of the Paralya server.";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/release-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/release-26.11";
 
   outputs =
     { self, nixpkgs }:
