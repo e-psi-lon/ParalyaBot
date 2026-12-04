@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-image:
-    runs-on: ubuntu-latest
+    runs-on: nix
     steps:
       - name: Checkout repo
         uses: https://data.forgejo.org/actions/checkout@v6
