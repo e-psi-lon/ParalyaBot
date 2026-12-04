@@ -5,7 +5,7 @@
 [![Discord](https://img.shields.io/badge/Discord-Paralya-7289DA.svg)](https://discord.gg/gQVxH7bGsP)
 
 > [!IMPORTANT]
-> This repository is being migrated to a self-hosted [Forgejo](https://git.e-psi-lon.dev/e-psi-lon/ParalyaBot). The GitHub repository will remain available as a mirror for reference, but new development will occur there.
+> This repository is being partially migrated to a self-hosted [Forgejo](https://git.e-psi-lon.dev/e-psi-lon/ParalyaBot). The GitHub repository will remain available as both a mirror and a public-facing issue tracker and pull request interface. The Forgejo repository will be the primary development location.
 
 A modular Discord bot for the Paralya community, built with Kotlin and KordEx.
 
@@ -54,11 +54,11 @@ The Gradle wrapper is included, so a separate Gradle installation is not require
 3. Enable **Server Members Intent** and **Message Content Intent** under Privileged Gateway Intents.
 4. Invite the bot with the `applications.commands` scope and the permissions required by the features you enable.
 
-Plugin configuration and required Discord roles/categories/channels are described below by plugin rather than in this base setup.
+Bot configuration and required Discord roles/categories/channels are described below.
 
 ## Configuration
 
-The core configuration uses HOCON. By default, the bot reads `config.conf` from the working directory. Set `PARALYA_BOT_CONFIG_FILE` to use another path.
+The core configuration uses HOCON. By default, the bot reads `config.conf` from the working directory. Set `PARALYA_BOT_CONFIG_FILE` to use another path. This variable is configured at `app/external/config.conf` in the Docker image.
 
 ```hocon
 bot {
@@ -87,21 +87,21 @@ Runtime environment variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `PARALYA_BOT_CONFIG_FILE` | `config.conf` | HOCON configuration path |
-| `PARALYA_BOT_PLUGINS_DIR` | `./plugins` | Directory containing plugin JAR distributions |
+| `PARALYA_BOT_CONFIG_FILE` | `app/external/config.conf` | HOCON configuration path |
+| `PARALYA_BOT_PLUGINS_DIR` | `app/external/plugins` | Directory containing plugin JAR distributions |
 | `KORD_CACHE_URL` | `redis://localhost:6379` | Redis-compatible cache URL |
-| `BOT_DEVELOPER_ID` | none | Discord user ID with access to plugin lifecycle commands |
+| `BOT_DEVELOPER_ID` | 708006478807695450 | Discord user ID with access to plugin lifecycle commands |
 
 ## Running with Docker
 
-The dedicated **`docker`** branch contains the ready-to-use Docker Compose deployment. It already includes `container/`, `container/plugins/`, and [`docker-compose.yml`](https://github.com/e-psi-lon/ParalyaBot/blob/docker/docker-compose.yml).
+The dedicated **`docker`** branch contains the ready-to-use Docker Compose deployment. It already includes `container/`, `container/plugins/`, and [`docker-compose.yml`](https://git.e-psi-lon.dev/e-psi-lon/ParalyaBot/src/branch/docker/docker-compose.yml).
 
 ```bash
 git fetch origin docker
 git switch docker
 ```
 
-Create `container/config.conf`, then place plugin ZIPs in `container/plugins/`:
+The bot creates its configuration file in `container/config.conf`, if it doesn't find it on first start, then place plugin JARs in `container/plugins/`:
 
 ```text
 ParalyaBot/
@@ -167,7 +167,7 @@ Set `KORD_CACHE_URL` when Redis-compatible storage is not available at `redis://
 
 ## Support and self-hosting
 
-This bot is designed and supported primarily for the Paralya Discord server (ID: `883659215590277181`). It can be self-hosted under the terms of the AGPL-3.0 license, but behavior and support outside that community are not guaranteed.
+This bot is designed and supported for the Paralya Discord server (ID: `883659215590277181`). It can be self-hosted under the terms of the AGPL-3.0 license, but every usage outside that guild is not supported. You can still ask questions or report issues (as long as they concern this repo's own code and expected guild configuration) but support beyond that is at my discretion.
 
 To get help:
 
@@ -177,7 +177,7 @@ To get help:
 
 ## Contributing
 
-1. Fork the repository and create a focused feature branch.
+1. Fork the repository on GitHub and create a focused feature branch.
 2. Follow the existing Kotlin, KordEx, Koin, and Gradle conventions.
 3. Add or update tests for behavior changes where appropriate.
 4. Open a pull request with a concise description of the change.
