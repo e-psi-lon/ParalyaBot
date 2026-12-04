@@ -26,7 +26,7 @@ let
 
     buildPhase = ''
       jlink --module-path ${headlessJdk}/lib/openjdk/jmods \
-        --add-modules java.base,java.xml,java.naming \
+        --add-modules java.base,java.xml,java.naming,jdk.zipfs \
         --no-header-files --no-man-pages --strip-debug \
         --compress=zip-6 \
         --output $out
