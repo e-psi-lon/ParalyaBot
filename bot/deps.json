@@ -2,16 +2,16 @@
  "!comment": "This is a nixpkgs Gradle dependency lockfile. For more details, refer to the Gradle section in the nixpkgs manual.",
  "!version": 1,
  "https://repo.maven.apache.org/maven2": {
-  "ch/qos/logback#logback-classic/1.6.6": {
-   "jar": "sha256-UjAhfMunqdMd2h3YeOVgYDenlyKCx9P46sHvqA6UY9k=",
-   "pom": "sha256-48FKClq3bLD/69CO0ZpXZpZMUhle3hW91UCHBxQtnME="
+  "ch/qos/logback#logback-classic/1.6.8": {
+   "jar": "sha256-P7Yjo90gvMAHkGFhZaDVO0Czp0B9eOVtmFrTp70dLvA=",
+   "pom": "sha256-kjEQB5Hown8WkEQmPmfEgrjnuogWMXmojlu8MKf847E="
   },
-  "ch/qos/logback#logback-core/1.6.6": {
-   "jar": "sha256-VFhBXV1YqXq2cGMvmyvawtb34OEUVbRd1OZOkNEmcKs=",
-   "pom": "sha256-dBVFvxxTetT5Mo/5bN28U+mg8dqEdmVVkLoHGi8f4oQ="
+  "ch/qos/logback#logback-core/1.6.8": {
+   "jar": "sha256-3FmnMsP8tguaXfAcRZpwX8z32+O0hYJnJl/8cnBmhfo=",
+   "pom": "sha256-r+vpSYb9GVhYst4lMDwpaqp5maJIll8fh45AFJfTu90="
   },
-  "ch/qos/logback#logback-parent/1.6.6": {
-   "pom": "sha256-buKa2JJH3fKsKsx/IBWl//bPwk386tpHT+wCnS+UFvw="
+  "ch/qos/logback#logback-parent/1.6.8": {
+   "pom": "sha256-HKtphCHbcBJ/f0Nm44/wv9DHOV2K4Ip4KikaUWGlMtI="
   },
   "com/github/ben-manes/caffeine#caffeine/2.9.3": {
    "jar": "sha256-Hgp7vvHdeRZTFD8/BdDkiZNL9UgeWKh8nmGc1Gtocps=",

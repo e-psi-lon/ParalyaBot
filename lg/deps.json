@@ -2,12 +2,12 @@
  "!comment": "This is a nixpkgs Gradle dependency lockfile. For more details, refer to the Gradle section in the nixpkgs manual.",
  "!version": 1,
  "https://repo.kordex.dev/mirror/dev": {
-  "kord#kord-core-voice/0.19.0-20261126.095749-21/SNAPSHOT": {
+  "kord#kord-core-voice/0.19.0-20261202.164917-23/SNAPSHOT": {
    "jar": "sha256-zkiBWq/gLdPgScIytxI8zRZiIvpEKFyKyL3f/c4G+48=",
    "module": "sha256-b3CtWuHx03WB3jvqjdadH4YsXQy+JV2DT3fIdOC0CmQ=",
    "pom": "sha256-sVqu7qLHWbLFl3y75HETgr/ZcAGN27QIhd4X8OfyYAA="
   },
-  "kord#kord-voice/0.19.0-20261126.095749-20/SNAPSHOT": {
+  "kord#kord-voice/0.19.0-20261202.164917-22/SNAPSHOT": {
    "jar": "sha256-LjHXsHKzM2FjVU7feXEIOW2GMQHFQ77Xzt95lUxFPHk=",
    "module": "sha256-l/LzWloIk1pr+XH0U/VwZnRyf3L/3iJYEE3XmUBRnzc=",
    "pom": "sha256-6w3Dl1H0PTDpsZtqbtZhxnXWr+6tJ+VolV5maFBZ59k="
