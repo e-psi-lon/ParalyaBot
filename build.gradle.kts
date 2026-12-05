@@ -8,11 +8,10 @@ import java.time.Duration
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
-plugins {
-	id("kotlin-common")
-	alias(libs.plugins.kotlinx.serialization) apply false
-	alias(libs.plugins.detekt) apply false
-}
+
+idea.module.excludeDirs.addAll(
+	listOf(".direnv", ".goroot", ".jdk", "container").map(::file)
+)
 
 tasks.register("checkSnapshotVersions") {
 	group = "verification"
@@ -63,6 +62,7 @@ tasks.register("checkSnapshotVersions") {
 						return@forEach
 					}
 
+					@Suppress("HttpUrlsUsage") // They are identifiers not endpoints
 					val factory = DocumentBuilderFactory.newInstance().apply {
 						setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
 						setFeature("http://xml.org/sax/features/external-general-entities", false)
@@ -109,4 +109,11 @@ tasks.register("checkSnapshotVersions") {
 
 		println("Snapshot check summary: $updatesAvailable different build(s) available; $checksUnavailable could not be checked.")
 	}
+}
+
+plugins {
+	idea
+	id("kotlin-common")
+	alias(libs.plugins.kotlinx.serialization) apply false
+	alias(libs.plugins.detekt) apply false
 }
