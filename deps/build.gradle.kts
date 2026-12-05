@@ -48,8 +48,8 @@ tasks {
         listOf(
             "aix-*", "sunos-*", "darwin-*", "freebsd-*", "openbsd-*", "dragonflybsd-*",
             "linux-arm*", "linux-mips*", "linux-ppc*", "linux-s390x", "linux-loongarch*",
-            "linux-riscv*", "linux-aarch64", "linux-x86",
-            "win32-x86", "win32-aarch64"
+            "linux-riscv*", "linux-x86",
+            "win32-*"
         ).forEach { platform ->
             exclude("com/sun/jna/$platform/**")
         }
@@ -98,13 +98,10 @@ tasks {
             name.first().isLetter()
         }
 
-        listOf("osx", "linux_aarch_64").forEach { platform ->
-            exclude("META-INF/native/libnetty_*_${platform}*.*")
-        }
+        exclude("META-INF/native/libnetty_*_osx*.*")
         exclude("META-INF/native/netty_*_x86_32.dll")
-        listOf("x86", "arm64").forEach { arch ->
-            exclude("org/fusesource/jansi/internal/native/Windows/$arch/**")
-        }
+        exclude("org/fusesource/jansi/internal/native/Windows/**")
+        exclude("**/*.dll")
 
         listOf(
             "META-INF/maven/**",

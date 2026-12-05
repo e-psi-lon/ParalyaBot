@@ -1,39 +1,12 @@
 {
   lib,
-  stdenv,
   dockerTools,
   cacert,
   writeTextDir,
-  project-jdk,
+  project-jre,
   lastCommitAsTimestamp,
   paralyabot-jar,
 }:
-let
-  headlessJdk = project-jdk.override {
-    headless = true;
-    enableGtk = false;
-    enableJavaFX = false;
-  };
-  project-jre = stdenv.mkDerivation {
-    pname = "${headlessJdk.pname}-minimal-jre";
-    version = headlessJdk.version;
-
-    nativeBuildInputs = [ headlessJdk ];
-    strictDeps = true;
-    dontUnpack = true;
-    dontInstall = true;
-    stripDebugFlags = [ "--strip-unneeded" ];
-
-    buildPhase = ''
-      jlink --module-path ${headlessJdk}/lib/openjdk/jmods \
-        --add-modules java.base,java.xml,java.naming,jdk.zipfs \
-        --no-header-files --no-man-pages --strip-debug \
-        --compress=zip-6 \
-        --output $out
-    '';
-    inherit (headlessJdk) meta;
-  };
-in
 dockerTools.streamLayeredImage {
   name = "paralyabot";
   tag = "latest";

@@ -96,6 +96,20 @@ Runtime environment variables:
 
 The dedicated **`docker`** branch contains the ready-to-use Docker Compose deployment. It already includes `container/`, `container/plugins/`, and [`docker-compose.yml`](https://git.e-psi-lon.dev/e-psi-lon/ParalyaBot/src/branch/docker/docker-compose.yml).
 
+> [!NOTE]
+> Published Docker images are currently **x86_64 (amd64) only**. There is no ARM64 CI, so
+> no ARM64 image is published and pulling the image on an ARM64 machine will fail.
+> The flake does support `aarch64-linux`, so you can build the image
+> yourself with Nix on an ARM64 machine (or with binfmt/qemu):
+>
+> ```bash
+> nix build .#paralyabot-image # Or .#packages.aarch64-linux.paralyabot-image if on x86
+> ./result | docker load # Or podman load
+> ```
+>
+> ARM64 is untested on my side though the only architecture-dependent elements are 
+> the JRE its native dependencies.
+
 ```bash
 git fetch origin docker
 git switch docker
