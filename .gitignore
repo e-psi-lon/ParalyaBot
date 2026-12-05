@@ -8,11 +8,11 @@ build/
 !**/src/test/**/build/
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/misc.xml
-.idea/libraries/
+.idea/*
+!.idea/codeStyles/
+!.idea/dictionaries/project.xml
+!.idea/encodings.xml
+!.idea/vcs.xml
 *.iws
 *.iml
 *.ipr
@@ -64,4 +64,3 @@ container/
 ## GO ##
 coverage.out
 paralyabot-cache
-.idea/go.imports.xml
