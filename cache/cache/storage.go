@@ -1,7 +1,8 @@
 package cache
 
 import (
-	"log"
+	"log/slog"
+	"os"
 	"slices"
 	"sort"
 	"sync"
@@ -111,9 +112,10 @@ func (c *Cache) requestTouch(bucketName, field string) {
 func (c *Cache) janitor(consecutiveFailures int) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			log.Printf("recovered panic in janitor (consecutive %d): %v", consecutiveFailures, recovered)
+			slog.Error("recovered panic in janitor", "consecutive_failures", consecutiveFailures, "panic", recovered)
 			if consecutiveFailures >= janitorConsecutiveFailureThreshold {
-				log.Fatal("janitor failed too many times, exiting")
+				slog.Error("janitor failed too many times; exiting")
+				os.Exit(1)
 			}
 			go c.janitor(consecutiveFailures + 1)
 		}

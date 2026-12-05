@@ -18,6 +18,9 @@ dockerTools.streamLayeredImage {
     User = "1000:1000";
     Entrypoint = [ (lib.getExe paralyabot-cache) ];
     WorkingDir = "/app";
+    Env = [
+        "CACHE_LOG_LEVEL=INFO"
+    ];
   };
 
   maxLayers = 25;

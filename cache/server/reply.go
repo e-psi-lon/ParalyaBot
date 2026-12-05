@@ -3,7 +3,7 @@ package server
 import (
 	"bufio"
 	"errors"
-	"log"
+	"log/slog"
 	"paralyabot-cache/redis"
 	"paralyabot-cache/resp"
 )
@@ -20,11 +20,11 @@ func errorReplyForInterpret(err error) resp.Reply {
 
 func writeAndFlush(id int64, writer *bufio.Writer, reply resp.Reply, context string) error {
 	if err := resp.WriteReply(writer, reply); err != nil {
-		log.Printf("connection %d write %s failed: %v", id, context, err)
+		slog.Warn("connection write failed", "conn_id", id, "context", context, "error", err)
 		return err
 	}
 	if err := writer.Flush(); err != nil {
-		log.Printf("connection %d flush %s failed: %v", id, context, err)
+		slog.Warn("connection flush failed", "conn_id", id, "context", context, "error", err)
 		return err
 	}
 	return nil
