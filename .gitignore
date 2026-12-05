@@ -10,6 +10,8 @@ build/
 ### IntelliJ IDEA ###
 .idea/*
 !.idea/codeStyles/
+!.idea/dictionaries/
+.idea/dictionaries/*
 !.idea/dictionaries/project.xml
 !.idea/encodings.xml
 !.idea/vcs.xml
