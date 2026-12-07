@@ -42,11 +42,20 @@ class VoteManager : KordExKoinComponent {
 	 * @return The current VoteData for the specified phase, or null if none exists
 	 */
 	suspend fun getCurrentVote(phase: PhaseType?): VoteData? {
-		val queryType = phase ?: botCache.getGameData().phase.type
-		return botCache.query<VoteData>() {
-			idEq(VoteData::type, queryType)
-			idEq(VoteData::isCurrent, true)
+		val type = phase ?: botCache.getGameData().phase.type
+		return botCache.query<VoteData> {
+			idEq(VoteData::id, VoteData.currentIdFor(type))
 		}.singleOrNull()
+	}
+
+	suspend fun rotate(phase: PhaseType): Pair<VoteData?, VoteData> = botCache.atomic(voteMutex) {
+		val old = getCurrentVote(phase)
+		old?.let {
+			putVote(it.setCurrent(false).copy(id = System.currentTimeMillis().snowflake))
+		}
+		val fresh = VoteData.createVote(phase)
+		putVote(fresh)
+		old to fresh
 	}
 
 	private suspend fun updateCurrentVote(
@@ -90,19 +99,16 @@ class VoteManager : KordExKoinComponent {
 	 * Creates a new vote for the village (day phase)
 	 * @return The newly created vote data
 	 */
-	suspend fun createVillageVote(): VoteData = createVote(PhaseType.DAY)
+	suspend fun createVillageVote() = getOrCreateVote(PhaseType.DAY)
 
 	/**
 	 * Creates a new vote for the werewolves (night phase)
 	 * @return The newly created vote data
 	 */
-	suspend fun createWerewolfVote(): VoteData = createVote(PhaseType.NIGHT)
+	suspend fun createWerewolfVote() = getOrCreateVote(PhaseType.NIGHT)
 
-	private suspend fun createVote(phase: PhaseType)  = botCache.atomic(voteMutex) {
-		val newVote = getCurrentVote(phase) ?:
-			VoteData.createVote(phase, System.currentTimeMillis().snowflake, true)
-		putVote(newVote)
-		newVote
+	private suspend fun getOrCreateVote(phase: PhaseType): VoteData = botCache.atomic(voteMutex) {
+		getCurrentVote(phase) ?: VoteData.createVote(phase).also { putVote(it) }
 	}
 
 	suspend fun resetVotes(phase: PhaseType) = botCache.atomic(voteMutex) {
@@ -119,10 +125,7 @@ class VoteManager : KordExKoinComponent {
 	 * @param phase The game phase (DAY or NIGHT)
 	 * @return The finished vote data with current=false
 	 */
-	suspend fun finishCurrentVote(phase: PhaseType): VoteData? = botCache.atomic(voteMutex) {
-		val currentVote = getCurrentVote(phase) ?: return@atomic null
-		currentVote.setCurrent(false).also { putVote(it) }
-	}
+	suspend fun finishCurrentVote(phase: PhaseType): VoteData? = rotate(phase).first
 
 	/**
 	 * Counts votes for a given vote, including corbeau bonus for day votes

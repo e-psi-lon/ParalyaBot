@@ -32,14 +32,20 @@ data class VoteData(
 		/**
 		 * Creates a new vote for the specified phase type.
 		 *
-		 * @param id The unique identifier for this vote
 		 * @param isCurrent Whether this vote should be marked as current
 		 * @param type The type of vote to create
 		 * @return A new [VoteData] instance for the specified phase type
 		 */
-		fun createVote(type: PhaseType, id: Snowflake, isCurrent: Boolean = true) = VoteData(id, type, isCurrent)
+		fun createVote(type: PhaseType, isCurrent: Boolean = true) = VoteData(currentIdFor(type), type, isCurrent)
 
 		val description = description<VoteData, Snowflake>(VoteData::id)
+
+		private val CURRENT_IDS = mapOf(
+			PhaseType.DAY to Snowflake(1L),
+			PhaseType.NIGHT to Snowflake(2L),
+		)
+
+		fun currentIdFor(phase: PhaseType): Snowflake = CURRENT_IDS.getValue(phase)
 	}
 }
 
