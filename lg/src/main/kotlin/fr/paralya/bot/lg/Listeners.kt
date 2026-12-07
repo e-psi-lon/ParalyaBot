@@ -70,18 +70,17 @@ suspend fun LG.registerListeners() {
 	val relayService by inject<LgRelayService>()
 
 	event<MessageCreateEvent> {
-		check { isUser(); inChannel(LgChannelType.LOUPS_CHAT); }
+		check { inChannel(LgChannelType.LOUPS_CHAT); isUser() }
 		action { relayService.onMessageSent(WEBHOOK_PF_NAME, LgChannelType.PETITE_FILLE.toId(), true) }
 	}
 
 	event<MessageCreateEvent> {
-		check { isUser(); inChannel(LgChannelType.DATE_MYSTERE) }
+		check { inChannel(LgChannelType.DATE_MYSTERE); isUser() }
 		action { relayService.onMessageSent(WEBHOOK_CUPIDON_NAME, LgChannelType.CUPIDON.toId(), false) }
 	}
 
 	event<MessageCreateEvent> {
 		check {
-			isNotEphemeral()
 			inChannel(LgChannelType.INTERVIEW)
 			failIf { event.message.author?.id !in botCache.getInterviews() }
 		}
@@ -94,7 +93,7 @@ suspend fun LG.registerListeners() {
 	}
 
 	event<MessageCreateEvent> {
-		check { isNotEphemeral(); isUser(); inChannel(LgChannelType.SUJETS) }
+		check { inChannel(LgChannelType.SUJETS); isUser() }
 		action {
 			val reasonText = I18n.System.Topics.creation.contextTranslate()
 			val textChannel = event.message.channel as TextChannel
@@ -113,47 +112,47 @@ suspend fun LG.registerListeners() {
 	}
 
 	event<MessageUpdateEvent> {
-		check { isUser(); inChannel(LgChannelType.LOUPS_CHAT) }
+		check { inChannel(LgChannelType.LOUPS_CHAT); isUser() }
 		action { relayService.onMessageUpdate(WEBHOOK_PF_NAME, LgChannelType.PETITE_FILLE.toId(), true) }
 	}
 
 	event<MessageUpdateEvent> {
-		check { isUser(); inChannel(LgChannelType.DATE_MYSTERE) }
+		check { inChannel(LgChannelType.DATE_MYSTERE); isUser() }
 		action { relayService.onMessageUpdate(WEBHOOK_CUPIDON_NAME, LgChannelType.CUPIDON.toId(), false) }
 	}
 
 	event<MessageDeleteEvent> {
-		check { isUser(); inChannel(LgChannelType.LOUPS_CHAT) }
+		check { inChannel(LgChannelType.LOUPS_CHAT); isUser() }
 		action { relayService.onMessageDelete(WEBHOOK_PF_NAME, LgChannelType.PETITE_FILLE.toId()) }
 	}
 
 	event<MessageDeleteEvent> {
-		check { isUser(); inChannel(LgChannelType.DATE_MYSTERE) }
+		check { inChannel(LgChannelType.DATE_MYSTERE); isUser() }
 		action { relayService.onMessageDelete(WEBHOOK_CUPIDON_NAME, LgChannelType.CUPIDON.toId()) }
 	}
 
 	event<ReactionAddEvent> {
-		check { isUser(); inChannel(LgChannelType.LOUPS_CHAT) }
+		check { inChannel(LgChannelType.LOUPS_CHAT); isUser() }
 		action { relayService.onReactionAdd(WEBHOOK_PF_NAME,
 			LgChannelType.PETITE_FILLE.toId(), isAnonymous = true
 		) }
 	}
 
 	event<ReactionAddEvent> {
-		check { isUser(); inChannel(LgChannelType.DATE_MYSTERE) }
+		check { inChannel(LgChannelType.DATE_MYSTERE); isUser() }
 		action { relayService.onReactionAdd(WEBHOOK_CUPIDON_NAME,
 			LgChannelType.CUPIDON.toId(), isAnonymous = false
 		) }
 	}
 
 	event<ReactionRemoveEvent> {
-		check { isUser(); inChannel(LgChannelType.LOUPS_CHAT) }
+		check { inChannel(LgChannelType.LOUPS_CHAT); isUser() }
 		action { relayService.onReactionRemove(WEBHOOK_PF_NAME,
 			LgChannelType.PETITE_FILLE.toId(), isAnonymous = true
 		) }
 	}
 	event<ReactionRemoveEvent> {
-		check { isUser(); inChannel(LgChannelType.DATE_MYSTERE) }
+		check { inChannel(LgChannelType.DATE_MYSTERE); isUser()}
 		action { relayService.onReactionRemove(WEBHOOK_CUPIDON_NAME,
 			LgChannelType.CUPIDON.toId(), isAnonymous = false
 		) }
@@ -229,10 +228,20 @@ private suspend fun collectChannelsFromCategory(categoryId: Snowflake, guild: Gu
 		.filterKeys { it.isNotBlank() && it != "_".repeat(it.length) }
 }
 
+private fun channelIdOf(event: Event): Snowflake? = when (event) {
+	is MessageCreateEvent -> event.message.channelId
+	is MessageUpdateEvent -> event.channelId
+	is MessageDeleteEvent -> event.channelId
+	is ReactionAddEvent -> event.channelId
+	is ReactionRemoveEvent -> event.channelId
+	else -> null
+}
+
 context(_: Extension)
 private suspend fun <T : Event> CheckContext<T>.inChannel(
 	channel: LgChannelType
 ) {
 	if (!passed) return
-	inChannel(channel.toId())
+	val actual = channelIdOf(event)
+	if (actual == null || actual != channel.toId()) fail()
 }
