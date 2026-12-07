@@ -229,10 +229,10 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerDayC
  * @property isForcedResult Indicates whether to force the transition.
  * @property isKillEnabled Indicates whether to kill the player.
  */
-private abstract class BaseDayCycleArguments : Arguments() {
+private abstract class BaseDayCycleArguments(forceDescription: Key) : Arguments() {
 	val isForcedResult by defaultingBoolean {
 		name = Lg.DayCycle.Argument.Force.name
-		description = getForceDescription()
+		description = forceDescription
 		defaultValue = false
 	}
 	val isKillEnabled by defaultingBoolean {
@@ -240,22 +240,16 @@ private abstract class BaseDayCycleArguments : Arguments() {
 		description = Lg.DayCycle.Argument.Kill.description
 		defaultValue = true
 	}
-
-	abstract fun getForceDescription(): Key
 }
 
 /**
  * Arguments for the day command.
  * This class extends the [BaseDayCycleArguments] and provides a specific force description for the day command.
  */
-private class DayArguments : BaseDayCycleArguments() {
-	override fun getForceDescription() = Lg.Day.Argument.Force.description
-}
+private class DayArguments : BaseDayCycleArguments(Lg.Day.Argument.Force.description)
 
 /**
  * Arguments for the night command.
  * This class extends the [BaseDayCycleArguments] and provides a specific force description for the night command.
  */
-private class NightArguments : BaseDayCycleArguments() {
-	override fun getForceDescription() = Lg.Night.Argument.Force.description
-}
+private class NightArguments : BaseDayCycleArguments(Lg.Night.Argument.Force.description)
