@@ -162,6 +162,7 @@ suspend fun buildBot(args: Array<String>): ExtensibleBot {
 				roles(redisCacheWithTtl(redisConfig(), 2.days))
 
 				members(redisCacheWithTtl(redisConfig(), 12.hours))
+				users(redisCacheWithTtl(redisConfig(), 12.hours))
 
 				webhooks(redisCacheWithTtl(redisConfig(), 2.days))
 				emojis(redisCacheWithTtl(redisConfig(), 7.days))
