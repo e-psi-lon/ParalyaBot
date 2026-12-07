@@ -24,6 +24,7 @@ import fr.paralya.bot.lg.data.vote
 import fr.paralya.bot.lg.data.voteCorbeau
 import kotlinx.coroutines.sync.Mutex
 import org.koin.core.component.inject
+import kotlin.collections.orEmpty
 
 /**
  * Manager class responsible for handling voting operations in the Werewolf game.
@@ -48,15 +49,15 @@ class VoteManager : KordExKoinComponent {
 		}.singleOrNull()
 	}
 
-	suspend fun rotate(phase: PhaseType): Pair<VoteData?, VoteData> = botCache.atomic(voteMutex) {
-		val old = getCurrentVote(phase)
-		old?.let {
-			putVote(it.setCurrent(false).copy(id = System.currentTimeMillis().snowflake))
+	suspend fun rotate(phase: PhaseType, choices: List<Target>? = null): Pair<VoteData?, VoteData> =
+		botCache.atomic(voteMutex) {
+			val old = getCurrentVote(phase)
+			old?.let { putVote(it.setCurrent(false).copy(id = System.currentTimeMillis().snowflake)) }
+			val fresh = VoteData.createVote(phase, choices = choices.orEmpty())
+				.let { if (choices != null) it.copy(corbeau = old?.corbeau) else it }
+			putVote(fresh)
+			old to fresh
 		}
-		val fresh = VoteData.createVote(phase)
-		putVote(fresh)
-		old to fresh
-	}
 
 	private suspend fun updateCurrentVote(
 		type: PhaseType? = null,

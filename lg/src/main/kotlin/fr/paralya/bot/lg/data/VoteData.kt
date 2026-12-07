@@ -36,7 +36,7 @@ data class VoteData(
 		 * @param type The type of vote to create
 		 * @return A new [VoteData] instance for the specified phase type
 		 */
-		fun createVote(type: PhaseType, isCurrent: Boolean = true) = VoteData(currentIdFor(type), type, isCurrent)
+		fun createVote(type: PhaseType, choices: List<Target> = [], isCurrent: Boolean = true) = VoteData(currentIdFor(type), type, isCurrent, choices = choices)
 
 		val description = description<VoteData, Snowflake>(VoteData::id)
 
