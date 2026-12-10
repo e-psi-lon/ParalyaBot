@@ -95,20 +95,7 @@ class VoteManager : KordExKoinComponent {
      */
 	suspend fun unvoteCorbeau() = updateCurrentVote(PhaseType.DAY) { it.unvoteCorbeau() }
 
-
-	/**
-	 * Creates a new vote for the village (day phase)
-	 * @return The newly created vote data
-	 */
-	suspend fun createVillageVote() = getOrCreateVote(PhaseType.DAY)
-
-	/**
-	 * Creates a new vote for the werewolves (night phase)
-	 * @return The newly created vote data
-	 */
-	suspend fun createWerewolfVote() = getOrCreateVote(PhaseType.NIGHT)
-
-	private suspend fun getOrCreateVote(phase: PhaseType): VoteData = botCache.atomic(voteMutex) {
+	suspend fun getOrCreateVote(phase: PhaseType): VoteData = botCache.atomic(voteMutex) {
 		getCurrentVote(phase) ?: VoteData.createVote(phase).also { putVote(it) }
 	}
 
@@ -137,7 +124,7 @@ class VoteManager : KordExKoinComponent {
 		val voteCount = vote.votes.values.groupingBy { it }.eachCount().toMutableMap()
 
 		// Add corbeau vote if present (only for day votes)
-		if (vote.type == PhaseType.DAY && vote.corbeau != null) voteCount[vote.corbeau] = (voteCount[vote.corbeau] ?: 0) + 2
+		if (vote.type == PhaseType.DAY && vote.corbeau != null && vote.choices.isEmpty()) voteCount[vote.corbeau] = (voteCount[vote.corbeau] ?: 0) + 2
 
 		return voteCount
 	}
@@ -145,25 +132,17 @@ class VoteManager : KordExKoinComponent {
 	/**
 	 * Calculates the result of a vote
 	 * @param vote The vote data to calculate results for
-	 * @param isKillEnabled Whether to kill the voted player
 	 * @param isForcedResult Whether to force the vote result
 	 * @return The result of the vote as a VoteResult object
 	 */
-	fun calculateVoteResult(
-		vote: VoteData,
-		isKillEnabled: Boolean,
-		isForcedResult: Boolean
-	): VoteResult {
-		val voteCount = getVoteCount(vote)
-		if (voteCount.isEmpty()) return VoteResult.NoVotes
-		val maxVote = voteCount.maxOfOrNull { it.value } ?: 0
-		if (maxVote == 0) return VoteResult.NoVotes
-		val maxVotedPlayers = voteCount.filter { it.value == maxVote }.keys
-
+	fun calculateVoteResult(vote: VoteData, isForcedResult: Boolean): VoteResult {
+		val counts = getVoteCount(vote)
+		val max = counts.values.maxOrNull() ?: return VoteResult.NoVotes
+		val leaders = counts.filterValues { it == max }.keys
 		return when {
-			maxVotedPlayers.size > 1 && !isForcedResult -> VoteResult.Tie(maxVotedPlayers.toList())
-			maxVotedPlayers.size == 1 && isKillEnabled -> VoteResult.Killed(maxVotedPlayers.first())
-			else -> VoteResult.NoVotes
+			leaders.size == 1 -> VoteResult.Killed(leaders.first())
+			isForcedResult -> VoteResult.NoWinner
+			else -> VoteResult.Tie(leaders.toList())
 		}
 	}
 }

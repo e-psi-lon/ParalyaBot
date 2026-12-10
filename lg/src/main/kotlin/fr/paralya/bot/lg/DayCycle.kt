@@ -1,8 +1,11 @@
 package fr.paralya.bot.lg
 
 import dev.kord.common.entity.Permission
+import dev.kord.common.entity.Snowflake
 import dev.kord.core.behavior.channel.editMemberPermission
 import dev.kordex.core.commands.Arguments
+import dev.kordex.core.commands.application.ApplicationCommandContext
+import dev.kordex.core.commands.application.slash.EphemeralSlashCommandContext
 import dev.kordex.core.commands.application.slash.PublicSlashCommand
 import dev.kordex.core.commands.application.slash.ephemeralSubCommand
 import dev.kordex.core.commands.converters.impl.defaultingBoolean
@@ -21,19 +24,157 @@ import fr.paralya.bot.lg.data.getGameData
 import fr.paralya.bot.lg.data.GamePhase.PhaseType
 import fr.paralya.bot.lg.data.LgChannelType
 import fr.paralya.bot.lg.data.LgConfig
+import fr.paralya.bot.lg.data.VoteData
 import fr.paralya.bot.lg.data.VoteResult
 import fr.paralya.bot.lg.data.getChannel
 import fr.paralya.bot.lg.data.nextPhase
-import fr.paralya.bot.lg.data.setChoices
 import fr.paralya.bot.lg.I18n as Lg
 import org.koin.core.component.get
-import org.koin.core.component.inject
 
-private val DAY_CHANNELS = [
+private val DAY_CHANNELS: Set<LgChannelType> = [
 	LgChannelType.VILLAGE,
 	LgChannelType.VOTES,
 	LgChannelType.SUJETS
 ]
+
+private sealed class PhaseTransition(
+	val from: PhaseType,
+	val to: PhaseType,
+	val voteChannel: LgChannelType,   // channel of the vote being closed
+	val alreadyThere: Key,
+	val forcedSwitch: Key,
+	val skippedKill: Key,
+	val success: Key,
+) {
+	context(lg: LG, _: ApplicationCommandContext)
+	open suspend fun onPhaseFinished(old: VoteData?) {}
+
+	object Day : PhaseTransition(
+		from = PhaseType.NIGHT, to = PhaseType.DAY, voteChannel = LgChannelType.LOUPS_VOTE,
+		alreadyThere = Lg.Day.Response.Error.alreadyDay,
+		forcedSwitch = Lg.Day.Response.Other.forcedSwitch,
+		skippedKill = Lg.Day.Response.Other.skippedKill,
+		success = Lg.Day.Response.success,
+	)
+
+	object Night : PhaseTransition(
+		from = PhaseType.DAY, to = PhaseType.NIGHT, voteChannel = LgChannelType.VOTES,
+		alreadyThere = Lg.Night.Response.Error.alreadyNight,
+		forcedSwitch = Lg.Night.Response.Other.forcedSwitch,
+		skippedKill = Lg.Night.Response.Other.skippedKill,
+		success = Lg.Night.Response.success,
+	) {
+		context(lg: LG, _: ApplicationCommandContext)
+		override suspend fun onPhaseFinished(old: VoteData?) {
+			if (old?.corbeau != null) LgChannelType.VOTES.toId().sendAsWebhook(
+				lg.bot,
+				"\uD83D\uDC26\u200D⬛ Corbeau",
+				lg.pluginRef.getAsset("black_bird"),
+			) {
+				content = Lg.Night.Response.Other.corbeau.contextTranslate(old.corbeau.value)
+			}
+		}
+	}
+}
+
+context(lg: LG, _: ApplicationCommandContext)
+private suspend fun applyPhasePermissions(toNight: Boolean, aliveRole: Snowflake) {
+	val cache = lg.botCache
+	val reason = (if (toNight) Lg.System.Permissions.Night.reason else Lg.System.Permissions.Day.reason)
+		.contextTranslate()
+	val dayPermissions = arrayOf(Permission.ViewChannel, Permission.SendMessages)
+
+	DAY_CHANNELS.forEach { type ->
+		val channel = cache.getChannel(type) ?: return@forEach
+		if (toNight) {
+			channel.removeRolePermissions(aliveRole, *dayPermissions)
+			channel.id.sendAsWebhook(lg.bot, BOT_NICKNAME, lg.pluginRef.getAsset(PROFILE_PICTURE)) {
+				content = Lg.System.separator.contextTranslate()
+			}
+		} else {
+			channel.addRolePermissions(aliveRole, *dayPermissions)
+		}
+	}
+	cache.getChannel(LgChannelType.SUJETS)?.activeThreads?.changeLockAll(toNight)
+
+	val loupChat = cache.getChannel(LgChannelType.LOUPS_CHAT)
+	val loupChannels = listOfNotNull(loupChat, cache.getChannel(LgChannelType.LOUPS_VOTE))
+	loupChat?.getMembersWithAccess()?.filterByRole(aliveRole)?.collect { member ->
+		loupChannels.forEach { channel ->
+			channel.editMemberPermission(member.id) {
+				allowed += Permission.ViewChannel
+				if (toNight) allowed += Permission.SendMessages else denied += Permission.SendMessages
+				this.reason = reason
+			}
+		}
+	}
+}
+
+context(lg: LG)
+private suspend fun <C : EphemeralSlashCommandContext<*, *>> C.transition(
+	t: PhaseTransition,
+	isForcedResult: Boolean,
+	isKillEnabled: Boolean,
+) {
+	val guild = guild ?: return
+	val gameData = lg.botCache.getGameData()
+	val config = lg.get<LgConfig>()
+	val voteManager = lg.get<VoteManager>()
+	if (gameData.phase.type == t.to) {
+		respond { content = t.alreadyThere.contextTranslate() }
+		return
+	}
+	voteManager.getOrCreateVote(t.to)
+	val currentVote = voteManager.getCurrentVote(t.from)
+	val result = when {
+		!isKillEnabled -> VoteResult.NoWinner
+		currentVote == null -> VoteResult.NoVotes
+		else -> voteManager.calculateVoteResult(currentVote, isForcedResult)
+	}
+
+	val components: MutableList<String> = []
+	when (result) {
+		is VoteResult.Killed -> {
+			val member = guild.getMember(result.player)
+			member.swapRoles(
+				addRoleId = config.deadRole.snowflake,
+				removeRoleId = config.aliveRole.snowflake,
+				reason = Lg.System.Permissions.PlayerKilled.reason.contextTranslate(member.effectiveName)
+			)
+			components.add(Lg.DayCycle.Response.Success.killed.contextTranslate(member.effectiveName))
+		}
+		is VoteResult.NoVotes -> if (isForcedResult) {
+			components.add(t.forcedSwitch.contextTranslate())
+		} else {
+			respond { content = Lg.DayCycle.Response.Other.noVotes.contextTranslate() }
+			return
+		}
+		is VoteResult.NoWinner -> components.add(if (isForcedResult) t.forcedSwitch.contextTranslate() else t.skippedKill.contextTranslate())
+		is VoteResult.Tie -> {
+			val (old) = voteManager.rotate(t.from, choices = result.toList())
+			t.onPhaseFinished(old)
+			t.voteChannel.toId().sendAsWebhook(
+				lg.bot,
+				BOT_NICKNAME,
+				lg.pluginRef.getAsset(PROFILE_PICTURE)) {
+				content = Lg.DayCycle.Response.Other.equality.contextTranslate(
+					result.players.joinToString(", ") { "<@${it.value}>" }
+				)
+			}
+			respond { content = Lg.DayCycle.Response.Other.secondVote.contextTranslate() }
+			return
+		}
+	}
+	val (old, _) = voteManager.rotate(t.from)
+	t.onPhaseFinished(old)
+	lg.botCache.nextPhase()
+	applyPhasePermissions(t.to == PhaseType.NIGHT, config.aliveRole.snowflake)
+	components.add(t.success.contextTranslate())
+	respond {
+		content = components.joinToString("\n")
+	}
+}
+
 
 /**
  * Registers the commands for managing the day and night cycle in the game.
@@ -43,86 +184,12 @@ private val DAY_CHANNELS = [
  */
 context(lg: LG)
 suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerDayCycleCommands() {
-	val voteManager by this.inject<VoteManager>()
 	ephemeralSubCommand(::DayArguments) {
 		name = Lg.Day.Command.name
 		description = Lg.Day.Command.description
 
 		adminOnly {
-			val guild = guild ?: return@adminOnly
-			val isForcedResult = arguments.isForcedResult
-			val isKillEnabled = arguments.isKillEnabled
-			val botCache = lg.botCache
-			val gameData = botCache.getGameData()
-
-			if (gameData.phase.isDay) {
-				respond { content = Lg.Day.Response.Error.alreadyDay.contextTranslate() }
-				return@adminOnly
-			}
-			voteManager.createVillageVote()
-			val oldWerewolfVote = voteManager.finishCurrentVote(PhaseType.NIGHT)
-			val newVoteWerewolf = voteManager.createWerewolfVote()
-			val config = get<LgConfig>()
-			val aliveRole = config.aliveRole.snowflake
-			if (oldWerewolfVote?.votes?.isNotEmpty() == true) {
-				when (val result = voteManager.calculateVoteResult(oldWerewolfVote, isKillEnabled, isForcedResult)) {
-					is VoteResult.NoVotes -> return@adminOnly
-					is VoteResult.Tie -> {
-						LgChannelType.LOUPS_VOTE.toId().sendAsWebhook(
-							lg.bot,
-							BOT_NICKNAME,
-							lg.pluginRef.getAsset(PROFILE_PICTURE)) {
-							content = Lg.DayCycle.Response.Other.equality.contextTranslate(
-								result.players.joinToString(", ") { "<@${it.value}>" }
-							)
-						}
-						newVoteWerewolf.apply {
-							setChoices(result.toList())
-							voteManager.putVote(this)
-						}
-						respond { content = Lg.DayCycle.Response.Other.secondVote.contextTranslate() }
-						return@adminOnly
-					}
-
-					is VoteResult.Killed -> {
-						guild.getMember(result.player).swapRoles(
-							addRoleId = config.deadRole.snowflake,
-							removeRoleId = aliveRole,
-							reason = Lg.System.Permissions.PlayerKilled.reason.contextTranslate(guild.getMember(result.player).effectiveName)
-						)
-						respond {
-							content =
-								Lg.DayCycle.Response.Success.killed.contextTranslate(guild.getMember(result.player).effectiveName)
-						}
-					}
-				}
-			}
-			newVoteWerewolf.apply {
-				setChoices([])
-				voteManager.putVote(this)
-			}
-			botCache.nextPhase()
-			DAY_CHANNELS.forEach { channelName ->
-				botCache.getChannel(channelName)
-					?.addRolePermissions(aliveRole, Permission.ViewChannel, Permission.SendMessages)
-			}
-			// For each thread in the SUJET channel, unlock it
-			val loupVote = botCache.getChannel(LgChannelType.LOUPS_VOTE)
-			val loupChat = botCache.getChannel(LgChannelType.LOUPS_CHAT)
-			botCache.getChannel(LgChannelType.SUJETS)?.activeThreads?.changeLockAll(false)
-			loupChat?.getMembersWithAccess()
-				?.filterByRole(aliveRole)
-				?.collect { member ->
-					val reason = Lg.System.Permissions.Day.reason.contextTranslate()
-					[loupVote, loupChat].forEach { actualChannel ->
-						actualChannel?.editMemberPermission(member.id) {
-							allowed += Permission.ViewChannel
-							denied += Permission.SendMessages
-							this.reason = reason
-						}
-					}
-				}
-			respond { content = Lg.Day.Response.success.contextTranslate() }
+			transition(PhaseTransition.Day, arguments.isForcedResult, arguments.isKillEnabled)
 		}
 	}
 	ephemeralSubCommand(::NightArguments) {
@@ -130,92 +197,7 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerDayC
 		description = Lg.Night.Command.description
 
 		adminOnly {
-			val guild = guild ?: return@adminOnly
-			val isForcedResult = arguments.isForcedResult
-			val isKillEnabled = arguments.isKillEnabled
-			val botCache = lg.botCache
-			val gameData = botCache.getGameData()
-			if (gameData.phase.isNight) {
-				respond { content = Lg.Night.Response.Error.alreadyNight.contextTranslate() }
-				return@adminOnly
-			}
-			voteManager.createWerewolfVote()
-			val oldVillageVote = voteManager.finishCurrentVote(PhaseType.DAY)
-			val newVoteVillage = voteManager.createVillageVote()
-			val config = get<LgConfig>()
-			val aliveRole = config.aliveRole.snowflake
-			if (oldVillageVote?.votes?.isNotEmpty() == true) {
-				val response = when (val result = voteManager.calculateVoteResult(oldVillageVote, isKillEnabled, isForcedResult)) {
-					is VoteResult.NoVotes -> return@adminOnly
-					is VoteResult.Tie -> {
-						LgChannelType.VOTES.toId().sendAsWebhook(
-							lg.bot,
-							BOT_NICKNAME,
-							lg.pluginRef.getAsset(PROFILE_PICTURE),
-						) {
-							content = Lg.DayCycle.Response.Other.equality.contextTranslate(
-								result.players.joinToString(", ") { "<@${it.value}>" }
-							)
-						}
-						newVoteVillage.apply {
-							setChoices(result.players.toList())
-							voteManager.putVote(this)
-						}
-						Lg.DayCycle.Response.Other.secondVote.contextTranslate()
-					}
-
-					is VoteResult.Killed -> {
-						guild.getMember(result.player).swapRoles(
-							addRoleId = config.deadRole.snowflake,
-							removeRoleId = aliveRole,
-							reason = Lg.System.Permissions.PlayerKilled.reason.contextTranslate()
-						)
-						Lg.DayCycle.Response.Success.killed.contextTranslate(
-							guild.getMember(result.player).effectiveName
-						)
-					}
-				}
-				respond { content = response }
-			}
-			newVoteVillage.apply {
-				setChoices([])
-				voteManager.putVote(this)
-			}
-			botCache.nextPhase()
-			DAY_CHANNELS.forEach { channelName ->
-				botCache.getChannel(channelName)
-					?.run {
-						removeRolePermissions(aliveRole, Permission.ViewChannel, Permission.SendMessages)
-						id.sendAsWebhook(lg.bot, BOT_NICKNAME, lg.pluginRef.getAsset(PROFILE_PICTURE)) {
-							content = Lg.System.separator.contextTranslate()
-						}
-					}
-
-			}
-			// For each thread in the SUJET channel, lock it
-			val loupChat = botCache.getChannel(LgChannelType.LOUPS_CHAT)
-			val loupVote = botCache.getChannel(LgChannelType.LOUPS_VOTE)
-			botCache.getChannel(LgChannelType.SUJETS)?.activeThreads?.changeLockAll(true)
-			loupChat?.getMembersWithAccess()
-				?.filterByRole(aliveRole)
-				?.collect { member ->
-					val reason = Lg.System.Permissions.Night.reason.contextTranslate()
-
-					[loupChat, loupVote].forEach { actualChannel ->
-						actualChannel?.editMemberPermission(member.id) {
-							allowed += Permission.ViewChannel + Permission.SendMessages
-							this.reason = reason
-						}
-					}
-				}
-			if (oldVillageVote?.corbeau != null) LgChannelType.VOTES.toId().sendAsWebhook(
-				lg.bot,
-				"\uD83D\uDC26\u200D⬛ Corbeau",
-				lg.pluginRef.getAsset("black_bird"),
-			) {
-				content = Lg.Night.Response.Other.corbeau.contextTranslate(oldVillageVote.corbeau.value)
-			}
-			respond { content = Lg.Night.Response.success.contextTranslate() }
+			transition(PhaseTransition.Night, arguments.isForcedResult, arguments.isKillEnabled)
 		}
 	}
 }
@@ -242,14 +224,6 @@ private abstract class BaseDayCycleArguments(forceDescription: Key) : Arguments(
 	}
 }
 
-/**
- * Arguments for the day command.
- * This class extends the [BaseDayCycleArguments] and provides a specific force description for the day command.
- */
 private class DayArguments : BaseDayCycleArguments(Lg.Day.Argument.Force.description)
 
-/**
- * Arguments for the night command.
- * This class extends the [BaseDayCycleArguments] and provides a specific force description for the night command.
- */
 private class NightArguments : BaseDayCycleArguments(Lg.Night.Argument.Force.description)
