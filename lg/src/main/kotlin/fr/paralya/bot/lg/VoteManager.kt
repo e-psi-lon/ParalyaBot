@@ -54,7 +54,6 @@ class VoteManager : KordExKoinComponent {
 			val old = getCurrentVote(phase)
 			old?.let { putVote(it.setCurrent(false).copy(id = System.currentTimeMillis().snowflake)) }
 			val fresh = VoteData.createVote(phase, choices = choices.orEmpty())
-				.let { if (choices != null) it.copy(corbeau = old?.corbeau) else it }
 			putVote(fresh)
 			old to fresh
 		}
