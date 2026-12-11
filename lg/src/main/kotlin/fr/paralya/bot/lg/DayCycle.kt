@@ -88,9 +88,7 @@ private suspend fun applyPhasePermissions(toNight: Boolean, aliveRole: Snowflake
 		val channel = cache.getChannel(type) ?: return@forEach
 		if (toNight) {
 			channel.removeRolePermissions(aliveRole, *dayPermissions)
-			channel.id.sendAsWebhook(lg.bot, BOT_NICKNAME, lg.pluginRef.getAsset(PROFILE_PICTURE)) {
-				content = Lg.System.separator.contextTranslate()
-			}
+			channel.id.sendAsLg(Lg.System.separator.contextTranslate())
 		} else {
 			channel.addRolePermissions(aliveRole, *dayPermissions)
 		}
@@ -153,14 +151,11 @@ private suspend fun <C : EphemeralSlashCommandContext<*, *>> C.transition(
 		is VoteResult.Tie -> {
 			val (old) = voteManager.rotate(t.from, choices = result.toList())
 			t.onPhaseFinished(old)
-			t.voteChannel.toId().sendAsWebhook(
-				lg.bot,
-				BOT_NICKNAME,
-				lg.pluginRef.getAsset(PROFILE_PICTURE)) {
-				content = Lg.DayCycle.Response.Other.equality.contextTranslate(
+			t.voteChannel.toId().sendAsLg(
+				Lg.DayCycle.Response.Other.equality.contextTranslate(
 					result.players.joinToString(", ") { "<@${it.value}>" }
 				)
-			}
+			)
 			respond { content = Lg.DayCycle.Response.Other.secondVote.contextTranslate() }
 			return
 		}

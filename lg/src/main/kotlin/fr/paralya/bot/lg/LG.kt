@@ -18,8 +18,6 @@ import dev.kordex.core.utils.hasRole
 import fr.paralya.bot.common.I18n.Messages
 import fr.paralya.bot.common.adminOnly
 import fr.paralya.bot.common.contextTranslate
-import fr.paralya.bot.common.getAsset
-import fr.paralya.bot.common.sendAsWebhook
 import fr.paralya.bot.common.snowflake
 import fr.paralya.bot.common.MessageForm
 import fr.paralya.bot.common.addMemberPermission
@@ -149,13 +147,7 @@ class LG : Extension() {
 					val day = arguments.day ?: botCache.getGameData().phase.number
 					val config = get<LgConfig>()
 
-					LgChannelType.ANNONCES_VILLAGE.toId().sendAsWebhook(
-						bot,
-						BOT_NICKNAME,
-						pluginRef.getAsset(PROFILE_PICTURE)
-					) {
-						content = Lg.EndDay.Response.infoMessage.contextTranslate(day, hour, config.aliveRole)
-					}
+					LgChannelType.ANNONCES_VILLAGE.toId().sendAsLg(Lg.EndDay.Response.infoMessage.contextTranslate(day, hour, config.aliveRole))
 					respond {
 						content = Lg.EndDay.Response.success.contextTranslate(
 							day,
