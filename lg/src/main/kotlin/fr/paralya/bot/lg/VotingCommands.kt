@@ -1,8 +1,10 @@
 package fr.paralya.bot.lg
 
 import dev.kord.common.entity.Snowflake
+import dev.kord.core.entity.Member
 import dev.kord.core.entity.User
 import dev.kord.rest.builder.message.embed
+import dev.kord.rest.request.RestRequestException
 import dev.kordex.core.checks.hasRole
 import dev.kordex.core.checks.isNotBot
 import dev.kordex.core.checks.notHasRole
@@ -20,7 +22,9 @@ import dev.kordex.core.utils.dm
 import dev.kordex.i18n.Key
 import fr.paralya.bot.common.adminOnly
 import fr.paralya.bot.common.contextTranslate
+import fr.paralya.bot.common.runCatchingTypedException
 import fr.paralya.bot.common.sendAsWebhook
+import fr.paralya.bot.common.sendTemporaryMessage
 import fr.paralya.bot.common.snowflake
 import fr.paralya.bot.lg.data.GamePhase.PhaseType
 import fr.paralya.bot.lg.data.LgChannelType
@@ -28,6 +32,8 @@ import fr.paralya.bot.lg.data.LgConfig
 import fr.paralya.bot.lg.I18n as Lg
 import fr.paralya.bot.lg.data.getGameData
 import org.koin.core.component.inject
+import kotlin.collections.joinToString
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Registers the commands related to the voting mechanism in the game
@@ -36,98 +42,110 @@ import org.koin.core.component.inject
  *
  * @receiver The instance of the [LG] extension that will handle the commands.
  */
-@Suppress("CognitiveComplexMethod", "CyclomaticComplexMethod", "LongMethod")
 context(lg: LG)
 suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerVotingCommands() {
-	val voteManager by this.inject<VoteManager>()
-	group(Lg.Vote.Command.name) {
-		description = Lg.Vote.Command.description
-		ephemeralSubCommand(::VoteArguments) {
-			name = Lg.Vote.Village.Command.name
-			description = Lg.Vote.Village.Command.description
-			action {
-				handleVote(
-					PhaseType.DAY,
-					LgChannelType.VOTES,
-					arguments.target,
-					arguments.reason,
-					voteManager,
-					true
-				)
-			}
-		}
-		ephemeralSubCommand(::VoteArguments) {
-			name = Lg.Vote.Werewolf.Command.name
-			description = Lg.Vote.Werewolf.Command.description
-			action {
-				handleVote(
-					PhaseType.NIGHT,
-					LgChannelType.LOUPS_VOTE,
-					arguments.target,
-					arguments.reason,
-					voteManager
-				)
-			}
-		}
-		ephemeralSubCommand {
-			name = Lg.Vote.List.Command.name
-			description = Lg.Vote.List.Command.description
+	val voteManagerLazy = this.inject<VoteManager>()
+	registerVotingGroup(voteManagerLazy)
+	unvoteCommand(voteManagerLazy)
+	mostVotedCommand(voteManagerLazy)
+}
 
-			action {
-				val guild = guild ?: return@action
-				val phase = validateVoteChannel(Lg.Vote.Response.Error.cantVoteHere) ?: return@action
-				val vote = voteManager.getCurrentVote(phase)
-				val isCorrectPhase = lg.botCache.getGameData().phase.type == phase
-				if (vote?.votes.isNullOrEmpty() || !isCorrectPhase) {
-					respond { content = Lg.Vote.List.Response.Error.noVotes.contextTranslate() }
-					return@action
-				}
-				val voteCount = voteManager.getVoteCount(vote)
-				val votersByTarget = vote.votes.entries.groupBy(
-					keySelector = { entry -> entry.value },
-					valueTransform = { entry -> entry.key }
-				)
-				respond {
-					embed {
-						title = Lg.Vote.List.Response.Success.Embed.title.contextTranslate()
-						description = if (phase == PhaseType.DAY)
-							Lg.Vote.List.Response.Success.Embed.Description.day.contextTranslate()
-						else Lg.Vote.List.Response.Success.Embed.Description.night.contextTranslate()
-						voteCount.entries.sortedByDescending { it.value }.forEach { (target, count) ->
-							field(guild.getMember(target).mention, inline = false) {
-								val playerNameList = votersByTarget[target]?.map {
-									guild.getMember(it).mention
-								}?.sorted()?.joinToString(", ", prefix = "(", postfix = ")").orEmpty()
 
-								if (target == vote.corbeau) {
-									Lg.Vote.List.Response.Success.Embed.Field.WithCorbeau.description
-										.contextTranslate(count, playerNameList)
-								} else Lg.Vote.List.Response.Success.Embed.Field.description
-									.contextTranslate(count, playerNameList)
-							}
+context(lg: LG)
+private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerVotingGroup(voteManagerLazy: Lazy<VoteManager>) = group(Lg.Vote.Command.name) {
+	val voteManager by voteManagerLazy
+	description = Lg.Vote.Command.description
+	ephemeralSubCommand(::VoteArguments) {
+		name = Lg.Vote.Village.Command.name
+		description = Lg.Vote.Village.Command.description
+		action {
+			handleVote(
+				PhaseType.DAY,
+				LgChannelType.VOTES,
+				arguments.target,
+				arguments.reason,
+				voteManager,
+				true
+			)
+		}
+	}
+	ephemeralSubCommand(::VoteArguments) {
+		name = Lg.Vote.Werewolf.Command.name
+		description = Lg.Vote.Werewolf.Command.description
+		action {
+			handleVote(
+				PhaseType.NIGHT,
+				LgChannelType.LOUPS_VOTE,
+				arguments.target,
+				arguments.reason,
+				voteManager
+			)
+		}
+	}
+	ephemeralSubCommand {
+		name = Lg.Vote.List.Command.name
+		description = Lg.Vote.List.Command.description
+
+		action {
+			val guild = guild ?: return@action
+			val phase = validateVoteChannel(Lg.Vote.Response.Error.cantVoteHere) ?: return@action
+			val vote = voteManager.getCurrentVote(phase)
+			val isCorrectPhase = lg.botCache.getGameData().phase.type == phase
+			if (vote?.votes.isNullOrEmpty() || !isCorrectPhase) {
+				respond { content = Lg.Vote.List.Response.Error.noVotes.contextTranslate() }
+				return@action
+			}
+			val voteCount = voteManager.getVoteCount(vote)
+			val votersByTarget = vote.votes.entries.groupBy(
+				keySelector = { entry -> entry.value },
+				valueTransform = { entry -> entry.key }
+			)
+			val members = (vote.votes.keys + voteCount.keys).associateWith { guild.getMember(it) }
+			respond {
+				embed {
+					title = Lg.Vote.List.Response.Success.Embed.title.contextTranslate()
+					description = if (phase == PhaseType.DAY)
+						Lg.Vote.List.Response.Success.Embed.Description.day.contextTranslate()
+					else Lg.Vote.List.Response.Success.Embed.Description.night.contextTranslate()
+					voteCount.entries.sortedByDescending { it.value }.forEach { (target, count) ->
+						field(guild.getMember(target).mention, inline = false) {
+							val voters = votersByTarget[target].orEmpty()
+								.map { members.getValue(it) }
+								.sortedBy { it.effectiveName.lowercase() }
+								.joinToString(", ", prefix = "(", postfix = ")") { it.mention }
+							if (target == vote.corbeau) {
+								Lg.Vote.List.Response.Success.Embed.Field.WithCorbeau.description
+									.contextTranslate(count, voters)
+							} else Lg.Vote.List.Response.Success.Embed.Field.description
+								.contextTranslate(count, voters)
 						}
 					}
 				}
 			}
 		}
-		ephemeralSubCommand {
-			name = Lg.Vote.Reset.Command.name
-			description = Lg.Vote.Reset.Command.description
-			adminOnly {
-				val phase = validateVoteChannel(Lg.Vote.Response.Error.cantVoteHere) ?: return@adminOnly
-				val vote = voteManager.getCurrentVote(phase)
-				val votes = vote?.votes
-				val isCorrectPhase = lg.botCache.getGameData().phase.type == phase
-				if (votes.isNullOrEmpty() || !isCorrectPhase) {
-					respond { content = Lg.Vote.Reset.Response.Error.noVotes.contextTranslate() }
-					return@adminOnly
-				}
-				voteManager.resetVotes(phase)
-				respond { content = Lg.Vote.Reset.Response.success.contextTranslate() }
+	}
+	ephemeralSubCommand {
+		name = Lg.Vote.Reset.Command.name
+		description = Lg.Vote.Reset.Command.description
+		adminOnly {
+			val phase = validateVoteChannel(Lg.Vote.Response.Error.cantVoteHere) ?: return@adminOnly
+			val vote = voteManager.getCurrentVote(phase)
+			val votes = vote?.votes
+			val isCorrectPhase = lg.botCache.getGameData().phase.type == phase
+			if (votes.isNullOrEmpty() || !isCorrectPhase) {
+				respond { content = Lg.Vote.Reset.Response.Error.noVotes.contextTranslate() }
+				return@adminOnly
 			}
+			voteManager.resetVotes(phase)
+			respond { content = Lg.Vote.Reset.Response.success.contextTranslate() }
 		}
 	}
+}
+
+context(lg: LG)
+private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.unvoteCommand(voteManagerLazy: Lazy<VoteManager>) =
 	ephemeralSubCommand(::UnvoteArguments) {
+		val voteManager by voteManagerLazy
 		name = Lg.Unvote.Command.name
 		description = Lg.Unvote.Command.description
 
@@ -137,7 +155,7 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerVoti
 			val votes = LgChannelType.VOTES.toId()
 			val voteLoups = LgChannelType.LOUPS_VOTE.toId()
 			val voteCorbeau = LgChannelType.CORBEAU.toId()
-			val voteChannels = [votes, voteLoups, voteCorbeau]
+			val voteChannels: Set<Snowflake> = [votes, voteLoups, voteCorbeau]
 
 			if (channelId !in voteChannels) {
 				respond { content = Lg.Vote.Response.Error.cantVoteHere.contextTranslate() }
@@ -169,12 +187,24 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerVoti
 			}
 			if (previousId != null) {
 				val message = channel.getMessage(previousId)
-				
-				message.delete(Lg.System.MessageDelete.VoteMessage.reason.contextTranslate())
+				val result = runCatchingTypedException<RestRequestException, _> {
+					message.delete(Lg.System.MessageDelete.VoteMessage.reason.contextTranslate())
+				}
+				if (result.isFailure) {
+					val text= Lg.Unvote.Response.Error.failedToDelete.contextTranslate(this@action.user.mention)
+					channel.sendTemporaryMessage(5.seconds) {
+						content = text
+					}
+				}
 			}
 		}
 	}
+
+private fun List<Member>.mentions() = joinToString(", ") { it.mention }
+context(lg: LG)
+private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.mostVotedCommand(voteManagerLazy: Lazy<VoteManager>) =
 	ephemeralSubCommand {
+		val voteManager by voteManagerLazy
 		name = Lg.MostVoted.Command.name
 		description = Lg.MostVoted.Command.description
 
@@ -194,34 +224,27 @@ suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.registerVoti
 			val voteCount = voteManager.getVoteCount(currentVote)
 			val maxVotes = voteCount.values.maxOrNull() ?: 0
 			val mostVotedPlayers = voteCount.filter { voteEntry -> voteEntry.value == maxVotes }.keys
-			if (mostVotedPlayers.size > 1) {
-				val members = mostVotedPlayers.map { playerId ->
-					val member = guild.getMember(playerId)
-					member.dm {
-						content = Lg.MostVoted.Response.Success.tie.contextTranslate(maxVotes)
-					}
-					member
-				}
-				respond {
-					content = Lg.MostVoted.Response.Success.sentTie.contextTranslate(
-						members.joinToString(", ") { it.mention },
-						maxVotes
-					)
-				}
-			} else {
-				val member = guild.getMember(mostVotedPlayers.first())
-				member.dm {
-					content = Lg.MostVoted.Response.Success.single.contextTranslate(maxVotes)
-				}
-				respond {
-					content = Lg.MostVoted.Response.Success.sentSingle.contextTranslate(member.mention, maxVotes)
+			val winners = mostVotedPlayers.map { guild.getMember(it) }
+			val isTie = winners.size > 1
+			val text = (if (isTie) Lg.MostVoted.Response.Success.tie else Lg.MostVoted.Response.Success.single)
+				.contextTranslate(maxVotes)
+			val (reached, unreachable) = winners.partition { it.dm { content = text } != null }
+			respond {
+				content = when {
+					isTie && unreachable.isEmpty() -> Lg.MostVoted.Response.Success.sentTie
+						.contextTranslate(winners.mentions(), maxVotes)
+					isTie -> Lg.MostVoted.Response.Error.failedToSendTie
+						.contextTranslate(reached.mentions(), maxVotes, unreachable.mentions())
+					unreachable.isEmpty() -> Lg.MostVoted.Response.Success.sentSingle
+						.contextTranslate(winners.first().mention, maxVotes)
+					else -> Lg.MostVoted.Response.Error.failedToSendSingle
+						.contextTranslate(winners.first().mention, maxVotes)
 				}
 			}
 		}
 	}
-}
 
-context(lg: LG)
+context(_: LG)
 suspend fun <C : EphemeralSlashCommandContext<*, *>> C.validateVoteChannel(errorMessage: Key): PhaseType? {
 	val village = LgChannelType.VILLAGE.toId()
 	val votes = LgChannelType.VOTES.toId()
@@ -251,6 +274,9 @@ private suspend fun <A : Arguments, M : ModalForm> EphemeralSlashCommandContext<
 ) {
 	val currentVote = voteManager.getCurrentVote(phase)
 	if (handleCorbeau && channel.id == LgChannelType.CORBEAU.toId()) {
+		if (phase != PhaseType.NIGHT) {
+			respond { content = Lg.Vote.Response.Error.Corbeau.voteOnlyAtNight.contextTranslate() }
+		}
 		if (currentVote?.corbeau != null) {
 			respond { content = Lg.Vote.Response.Error.Corbeau.alreadyVoted.contextTranslate() }
 			return
@@ -259,7 +285,8 @@ private suspend fun <A : Arguments, M : ModalForm> EphemeralSlashCommandContext<
 		respond { content = Lg.Vote.Response.Success.Corbeau.vote.contextTranslate(target.mention) }
 		return
 	}
-	if (channel.id != voteChannelType.toId()) {
+	val voteChannelId = voteChannelType.toId()
+	if (channel.id != voteChannelId) {
 		respond { content = Lg.Vote.Response.Error.cantVoteHere.contextTranslate() }
 		return
 	}
@@ -274,10 +301,11 @@ private suspend fun <A : Arguments, M : ModalForm> EphemeralSlashCommandContext<
 	val hasAlreadyVoted = user.id in currentVote.votes
 	voteManager.vote(user.id, target)
 	respond { content = Lg.Vote.Response.Success.vote.contextTranslate(target.mention) }
-	voteChannelType.toId().sendAsWebhook(
+	val effectiveMember = member?.asMember()
+	voteChannelId.sendAsWebhook(
 		lg.bot,
-		member?.asMember()?.effectiveName ?: Lg.Vote.Response.Success.Public.unknownEffectiveName.contextTranslate(),
-		member?.asMember()?.avatar?.cdnUrl?.toUrl(),
+		effectiveMember?.effectiveName ?: Lg.Vote.Response.Success.Public.unknownEffectiveName.contextTranslate(),
+		effectiveMember?.avatar?.cdnUrl?.toUrl(),
 		"votes"
 	) {
 		content = getVotePublicResponse(target, reason, hasAlreadyVoted)
@@ -321,7 +349,7 @@ private class VoteArguments : Arguments() {
 			if (passed) {
 				val config = getKoin().get<LgConfig>()
 				hasRole(config.aliveRole.snowflake)
-				notHasRole(config.aliveRole.snowflake)
+				notHasRole(config.deadRole.snowflake)
 			}
 		}
 	}
