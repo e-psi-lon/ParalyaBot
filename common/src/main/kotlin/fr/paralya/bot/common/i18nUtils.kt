@@ -1,5 +1,7 @@
 package fr.paralya.bot.common
 
+import dev.kord.core.entity.interaction.followup.FollowupMessage
+import dev.kordex.core.types.InteractionContext
 import dev.kordex.core.types.TranslatableContext
 import dev.kordex.i18n.Key
 
@@ -32,3 +34,9 @@ suspend fun Key.contextTranslateArray(replacements: Array<Any?>) =
 context(ctx: TranslatableContext)
 suspend fun Key.contextTranslateNamed(vararg replacements: Pair<String, Any?>) =
     translateNamedLocale(ctx.getLocale(), *replacements)
+
+suspend fun <T, F : FollowupMessage> T.respondTranslated(
+    key: Key,
+    vararg replacements: Any?,
+): F where T : InteractionContext<*, *, F, *>, T : TranslatableContext =
+    respond { content = key.contextTranslate(*replacements) }
