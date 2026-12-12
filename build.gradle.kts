@@ -8,6 +8,13 @@ import java.time.Duration
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
+plugins {
+	idea
+	id("kotlin-common")
+	alias(libs.plugins.kotlinx.serialization) apply false
+	alias(libs.plugins.detekt) apply false
+}
+
 
 idea.module.excludeDirs.addAll(
 	listOf(".direnv", ".goroot", ".jdk", "container").map(::file)
@@ -109,11 +116,4 @@ tasks.register("checkSnapshotVersions") {
 
 		println("Snapshot check summary: $updatesAvailable different build(s) available; $checksUnavailable could not be checked.")
 	}
-}
-
-plugins {
-	idea
-	id("kotlin-common")
-	alias(libs.plugins.kotlinx.serialization) apply false
-	alias(libs.plugins.detekt) apply false
 }
