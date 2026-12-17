@@ -6,9 +6,7 @@ import dev.kord.core.behavior.channel.threads.edit
 import dev.kord.core.entity.Member
 import dev.kord.core.entity.Message
 import dev.kord.core.entity.effectiveName
-import fr.paralya.bot.common.getAsset
 import fr.paralya.bot.common.sendAsPlugin
-import fr.paralya.bot.common.sendAsWebhook
 import kotlinx.coroutines.flow.Flow
 
 
@@ -46,7 +44,7 @@ fun String.truncate(maxLength: Int): String =
 	if (length <= maxLength) this else take(maxLength - 3) + "..."
 
 context(lg: LG)
-suspend fun Snowflake.sendAsLg(text: String) = sendAsWebhook(lg.bot, BOT_NICKNAME, lg.pluginRef.getAsset(PROFILE_PICTURE)) {
+suspend fun Snowflake.sendAsLg(text: String) = sendAsPlugin(lg.pluginRef) {
 	content = text
 }
 

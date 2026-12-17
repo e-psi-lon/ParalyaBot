@@ -7,8 +7,6 @@ import fr.paralya.bot.lg.data.GameData
 import fr.paralya.bot.lg.data.LgConfig
 import fr.paralya.bot.lg.data.VoteData
 
-internal const val BOT_NICKNAME = "ParalyaLG"
-internal const val PROFILE_PICTURE = "paralya_lg"
 /**
  * The main plugin class for the Werewolf (Loup-Garou) game.
  *
