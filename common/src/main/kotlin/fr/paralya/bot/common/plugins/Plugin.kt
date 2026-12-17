@@ -27,6 +27,8 @@ import kotlin.lazy
 abstract class Plugin: KordExPlugin() {
     abstract val name: String
     abstract val key: Key
+    open val botNickname: String get() = "Paralya${name.uppercase()}"
+    open val profilePictureAsset: String get() = "paralya_${name.lowercase()}"
     @PublishedApi
     internal val components: MutableList<Module> = []
 

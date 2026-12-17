@@ -15,6 +15,7 @@ import dev.kord.rest.builder.message.create.UserMessageCreateBuilder
 import dev.kord.rest.builder.message.create.WebhookMessageCreateBuilder
 import dev.kord.rest.request.RestRequestException
 import dev.kordex.core.ExtensibleBot
+import fr.paralya.bot.common.plugins.Plugin
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
@@ -232,3 +233,17 @@ suspend fun Snowflake.sendAsWebhook(
 		}
 	}
 }
+
+suspend fun Snowflake.sendAsPlugin(
+	plugin: Plugin,
+	name: String = plugin.botNickname,
+	avatarAsset: String? = plugin.profilePictureAsset,
+	webhookName: String? = null,
+	message: suspend WebhookMessageCreateBuilder.() -> Unit,
+): Message? = sendAsWebhook(
+	plugin.bot,
+	name,
+	avatarAsset?.let { plugin.getAsset(it) },
+	webhookName,
+	message,
+)
