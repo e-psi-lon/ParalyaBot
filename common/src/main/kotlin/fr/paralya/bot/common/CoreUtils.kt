@@ -24,7 +24,7 @@ private object Resource
  * @return The image as an [Image] object.
  * @throws IllegalArgumentException if the resource is not found at the specified path.
  */
-suspend inline fun <reified T : Plugin> T.getAsset(path: String) = getAsset(path, pluginId, T::class.java)
+suspend fun Plugin.getAsset(path: String): Image = getAsset(path, pluginId, this::class.java)
 
 
 internal fun assetPath(game: String? = null, path: String) = "assets/${if (game != null) "$game/" else ""}$path.webp"
