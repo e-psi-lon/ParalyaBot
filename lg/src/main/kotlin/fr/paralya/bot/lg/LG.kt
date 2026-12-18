@@ -21,6 +21,7 @@ import fr.paralya.bot.common.contextTranslate
 import fr.paralya.bot.common.snowflake
 import fr.paralya.bot.common.MessageForm
 import fr.paralya.bot.common.addMemberPermission
+import fr.paralya.bot.common.respondTranslated
 import fr.paralya.bot.common.runCatchingException
 import fr.paralya.bot.lg.data.LgChannelType
 import fr.paralya.bot.lg.data.LgConfig
@@ -83,7 +84,7 @@ class LG : Extension() {
 				description = Lg.Notif.Command.description
 				adminOnly { modal ->
 					if (guild == null) {
-						respond { content = Messages.Error.onlyInGuild.contextTranslate() }
+						respondTranslated(Messages.Error.onlyInGuild)
 						return@adminOnly
 					}
 
@@ -102,16 +103,14 @@ class LG : Extension() {
 					} catch (e: CancellationException) {
 						throw e
 					} catch (e: IllegalStateException) {
-						respond { content = Lg.Notif.Response.failed.contextTranslate(e.message) }
+						respondTranslated(Lg.Notif.Response.failed, e.message)
 						return@adminOnly
 					}
 
-					respond {
-						content = if (failed.isEmpty()) {
-							Lg.Notif.Response.success.contextTranslate()
-						} else {
-							Lg.Notif.Response.failed.contextTranslate(failed.joinToString(", "))
-						}
+					if (failed.isEmpty()) {
+						respondTranslated(Lg.Notif.Response.success)
+					} else {
+						respondTranslated(Lg.Notif.Response.failed, failed.joinToString(", "))
 					}
 				}
 			}
@@ -125,17 +124,12 @@ class LG : Extension() {
 						guild.getChannel(LgChannelType.INTERVIEW.toId()) as TopGuildChannel
 					val user = arguments.user
 					if (user.id in botCache.getInterviews()) {
-						respond {
-							content = Lg.Interview.Response.Failed.alreadyInterviewing
-								.contextTranslate(user.mention)
-						}
+						respondTranslated(Lg.Interview.Response.Failed.alreadyInterviewing, user.mention)
 						return@adminOnly
 					}
 					interviewChannel.addMemberPermission(user.id, Permission.ViewChannel)
 					botCache.addInterview(user.id)
-					respond {
-						content = Lg.Interview.Response.success.contextTranslate(user.mention)
-					}
+					respondTranslated(Lg.Interview.Response.success, user.mention)
 				}
 			}
 
@@ -148,12 +142,7 @@ class LG : Extension() {
 					val config = get<LgConfig>()
 
 					LgChannelType.ANNONCES_VILLAGE.toId().sendAsLg(Lg.EndDay.Response.infoMessage.contextTranslate(day, hour, config.aliveRole))
-					respond {
-						content = Lg.EndDay.Response.success.contextTranslate(
-							day,
-							hour
-						)
-					}
+					respondTranslated(Lg.EndDay.Response.success, day, hour)
 				}
 			}
 
@@ -167,9 +156,7 @@ class LG : Extension() {
                     val config = get<LgConfig>()
 
 					if (target.roleIds.contains(config.deadRole.snowflake)) {
-						respond {
-							content = Lg.Kill.Response.Error.alreadyDead.contextTranslate()
-						}
+						respondTranslated(Lg.Kill.Response.Error.alreadyDead)
 						return@adminOnly
 					}
 
@@ -178,9 +165,7 @@ class LG : Extension() {
                         removeRoleId = config.aliveRole.snowflake,
                         reason = reason
                     )
-                    respond {
-                        content = Lg.Kill.Response.success.contextTranslate(target.effectiveName, reason)
-                    }
+	                respondTranslated(Lg.Kill.Response.success, target.effectiveName, reason)
                 }
             }
 

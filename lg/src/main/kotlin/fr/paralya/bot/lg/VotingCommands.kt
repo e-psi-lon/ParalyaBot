@@ -22,6 +22,7 @@ import dev.kordex.core.utils.dm
 import dev.kordex.i18n.Key
 import fr.paralya.bot.common.adminOnly
 import fr.paralya.bot.common.contextTranslate
+import fr.paralya.bot.common.respondTranslated
 import fr.paralya.bot.common.runCatchingTypedException
 import fr.paralya.bot.common.sendAsWebhook
 import fr.paralya.bot.common.sendTemporaryMessage
@@ -92,7 +93,7 @@ private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.regi
 			val vote = voteManager.getCurrentVote(phase)
 			val isCorrectPhase = lg.botCache.getGameData().phase.type == phase
 			if (vote?.votes.isNullOrEmpty() || !isCorrectPhase) {
-				respond { content = Lg.Vote.List.Response.Error.noVotes.contextTranslate() }
+				respondTranslated(Lg.Vote.List.Response.Error.noVotes)
 				return@action
 			}
 			val voteCount = voteManager.getVoteCount(vote)
@@ -133,11 +134,11 @@ private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.regi
 			val votes = vote?.votes
 			val isCorrectPhase = lg.botCache.getGameData().phase.type == phase
 			if (votes.isNullOrEmpty() || !isCorrectPhase) {
-				respond { content = Lg.Vote.Reset.Response.Error.noVotes.contextTranslate() }
+				respondTranslated(Lg.Vote.Reset.Response.Error.noVotes)
 				return@adminOnly
 			}
 			voteManager.resetVotes(phase)
-			respond { content = Lg.Vote.Reset.Response.success.contextTranslate() }
+			respondTranslated(Lg.Vote.Reset.Response.success)
 		}
 	}
 }
@@ -158,7 +159,7 @@ private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.unvo
 			val voteChannels: Set<Snowflake> = [votes, voteLoups, voteCorbeau]
 
 			if (channelId !in voteChannels) {
-				respond { content = Lg.Vote.Response.Error.cantVoteHere.contextTranslate() }
+				respondTranslated(Lg.Vote.Response.Error.cantVoteHere)
 				return@action
 			} else {
 				when (channelId) {
@@ -167,21 +168,21 @@ private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.unvo
 						val currentVote = voteManager.getCurrentVote(phase)
 						val isCorrectPhase = lg.botCache.getGameData().phase.type == phase
 						if (currentVote == null || !currentVote.votes.containsKey(user.id) || !isCorrectPhase) {
-							respond { content = Lg.Unvote.Response.Error.noVote.contextTranslate() }
+							respondTranslated(Lg.Unvote.Response.Error.noVote)
 							return@action
 						}
 						voteManager.unvote(user.id)
-						respond { content = Lg.Unvote.Response.success.contextTranslate() }
+						respondTranslated(Lg.Unvote.Response.success)
 					}
 					voteCorbeau -> {
 						val currentVote = voteManager.getCurrentVote(PhaseType.DAY)
 						val isCorrectPhase = lg.botCache.getGameData().phase.type == PhaseType.NIGHT
 						if (currentVote?.corbeau == null || !isCorrectPhase) {
-							respond { content = Lg.Unvote.Response.Error.noVote.contextTranslate() }
+							respondTranslated(Lg.Unvote.Response.Error.noVote)
 							return@action
 						}
 						voteManager.unvoteCorbeau()
-						respond { content = Lg.Unvote.Response.success.contextTranslate() }
+						respondTranslated(Lg.Unvote.Response.success)
 					}
 				}
 			}
@@ -213,12 +214,12 @@ private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.most
 			val phase = validateVoteChannel(Lg.MostVoted.Response.Error.cantUseHere)
 				?: return@adminOnly
 			if (phase != PhaseType.DAY) {
-				respond { content = Lg.MostVoted.Response.Error.onlyVillageVotes.contextTranslate() }
+				respondTranslated(Lg.MostVoted.Response.Error.onlyVillageVotes)
 				return@adminOnly
 			}
 			val currentVote = voteManager.getCurrentVote(phase)
 			if (currentVote?.votes.isNullOrEmpty()) {
-				respond { content = Lg.MostVoted.Response.Error.noVotes.contextTranslate() }
+				respondTranslated(Lg.MostVoted.Response.Error.noVotes)
 				return@adminOnly
 			}
 			val voteCount = voteManager.getVoteCount(currentVote)
@@ -259,7 +260,7 @@ suspend fun <C : EphemeralSlashCommandContext<*, *>> C.validateVoteChannel(error
 		in dayChannels -> PhaseType.DAY
 		in nightChannels -> PhaseType.NIGHT
 		else -> {
-			respond { content = errorMessage.contextTranslate() }
+			respondTranslated(errorMessage)
 			null
 		}
 	}
@@ -277,32 +278,32 @@ private suspend fun <A : Arguments, M : ModalForm> EphemeralSlashCommandContext<
 	val currentVote = voteManager.getCurrentVote(phase)
 	if (handleCorbeau && channel.id == LgChannelType.CORBEAU.toId()) {
 		if (phase != PhaseType.NIGHT) {
-			respond { content = Lg.Vote.Response.Error.Corbeau.voteOnlyAtNight.contextTranslate() }
+			respondTranslated(Lg.Vote.Response.Error.Corbeau.voteOnlyAtNight)
 		}
 		if (currentVote?.corbeau != null) {
-			respond { content = Lg.Vote.Response.Error.Corbeau.alreadyVoted.contextTranslate() }
+			respondTranslated(Lg.Vote.Response.Success.Corbeau.vote)
 			return
 		}
 		voteManager.voteCorbeau(target.id)
-		respond { content = Lg.Vote.Response.Success.Corbeau.vote.contextTranslate(target.mention) }
+		respondTranslated(Lg.Vote.Response.Success.Corbeau.vote, target.mention)
 		return
 	}
 	val voteChannelId = voteChannelType.toId()
 	if (channel.id != voteChannelId) {
-		respond { content = Lg.Vote.Response.Error.cantVoteHere.contextTranslate() }
+		respondTranslated(Lg.Vote.Response.Error.cantVoteHere)
 		return
 	}
 	if (currentVote == null) {
-		respond { content = Lg.Vote.Response.Error.noCurrentVote.contextTranslate() }
+		respondTranslated(Lg.Vote.Response.Error.noCurrentVote)
 		return
 	}
 	if (currentVote.choices.isNotEmpty() && target.id !in currentVote.choices) {
-		respond { content = Lg.Vote.Response.Error.notInChoices.contextTranslate() }
+		respondTranslated(Lg.Vote.Response.Error.notInChoices)
 		return
 	}
 	val hasAlreadyVoted = user.id in currentVote.votes
 	voteManager.vote(user.id, target)
-	respond { content = Lg.Vote.Response.Success.vote.contextTranslate(target.mention) }
+	respondTranslated(Lg.Vote.Response.Success.vote, target.mention)
 	val effectiveMember = member?.asMember()
 	voteChannelId.sendAsWebhook(
 		lg.bot,

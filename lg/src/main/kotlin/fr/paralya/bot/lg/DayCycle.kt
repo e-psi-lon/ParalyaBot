@@ -20,6 +20,7 @@ import fr.paralya.bot.common.removeRolePermissions
 import fr.paralya.bot.common.sendAsWebhook
 import fr.paralya.bot.common.snowflake
 import fr.paralya.bot.common.filterByRole
+import fr.paralya.bot.common.respondTranslated
 import fr.paralya.bot.lg.data.getGameData
 import fr.paralya.bot.lg.data.GamePhase.PhaseType
 import fr.paralya.bot.lg.data.LgChannelType
@@ -119,7 +120,7 @@ private suspend fun <C : EphemeralSlashCommandContext<*, *>> C.transition(
 	val config = lg.get<LgConfig>()
 	val voteManager = lg.get<VoteManager>()
 	if (gameData.phase.type == t.to) {
-		respond { content = t.alreadyThere.contextTranslate() }
+		respondTranslated(t.alreadyThere)
 		return
 	}
 	voteManager.getOrCreateVote(t.to)
@@ -144,7 +145,7 @@ private suspend fun <C : EphemeralSlashCommandContext<*, *>> C.transition(
 		is VoteResult.NoVotes -> if (isForcedResult) {
 			components.add(t.forcedSwitch.contextTranslate())
 		} else {
-			respond { content = Lg.DayCycle.Response.Other.noVotes.contextTranslate() }
+			respondTranslated(Lg.DayCycle.Response.Other.noVotes)
 			return
 		}
 		is VoteResult.NoWinner -> components.add(if (isForcedResult) t.forcedSwitch.contextTranslate() else t.skippedKill.contextTranslate())
@@ -156,7 +157,6 @@ private suspend fun <C : EphemeralSlashCommandContext<*, *>> C.transition(
 					result.players.joinToString(", ") { "<@${it.value}>" }
 				)
 			)
-			respond { content = Lg.DayCycle.Response.Other.secondVote.contextTranslate() }
 			return
 		}
 	}
