@@ -233,6 +233,8 @@ private suspend fun <A : Arguments, M : ModalForm> PublicSlashCommand<A, M>.most
 				content = when {
 					isTie && unreachable.isEmpty() -> Lg.MostVoted.Response.Success.sentTie
 						.contextTranslate(winners.mentions(), maxVotes)
+					isTie && reached.isEmpty() -> Lg.MostVoted.Response.Error.failedToSendTieEveryoneFailed
+						.contextTranslate(winners.mentions(), maxVotes)
 					isTie -> Lg.MostVoted.Response.Error.failedToSendTie
 						.contextTranslate(reached.mentions(), maxVotes, unreachable.mentions())
 					unreachable.isEmpty() -> Lg.MostVoted.Response.Success.sentSingle
